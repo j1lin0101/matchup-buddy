@@ -1,0 +1,965 @@
+{
+  "character": "Toon Link",
+  "slug": "Toon_Link",
+  "source": "dragdown.wiki SSBU_MoveData",
+  "scrapedAt": "2026-12-02T04:38:11.781Z",
+  "moves": [
+    {
+      "move": "Arrow",
+      "category": "Specials",
+      "startup": 18,
+      "hitboxes": [
+        {
+          "hitbox": "Full Charge",
+          "shieldSafety": {
+            "min": -6,
+            "max": -6
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-6"
+        },
+        {
+          "hitbox": "Min Charge",
+          "shieldSafety": {
+            "min": -12,
+            "max": -12
+          },
+          "stun": {
+            "min": 2,
+            "max": 2
+          },
+          "shieldRaw": "-12"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Arrow",
+      "isProjectile": false
+    },
+    {
+      "move": "Back Air",
+      "category": "Aerials",
+      "startup": 6,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -4,
+            "max": -4
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-4"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Back Air",
+      "isProjectile": false
+    },
+    {
+      "move": "Back Throw",
+      "category": "Grabs/Throws",
+      "startup": 18,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Back Throw",
+      "isProjectile": false
+    },
+    {
+      "move": "Down Special Pull",
+      "category": "Specials",
+      "startup": null,
+      "hitboxes": [
+        {
+          "hitbox": "Bomb",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        },
+        {
+          "hitbox": "Explosion",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "?"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Bomb Pull",
+      "isProjectile": true
+    },
+    {
+      "move": "Side Special",
+      "category": "Specials",
+      "startup": 27,
+      "hitboxes": [
+        {
+          "hitbox": "Close",
+          "shieldSafety": {
+            "min": -9,
+            "max": -9
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-9"
+        },
+        {
+          "hitbox": "Far",
+          "shieldSafety": null,
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "?"
+        },
+        {
+          "hitbox": "Returning",
+          "shieldSafety": {
+            "min": -6,
+            "max": -6
+          },
+          "stun": {
+            "min": 2,
+            "max": 2
+          },
+          "shieldRaw": "-6"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Boomerang",
+      "isProjectile": true
+    },
+    {
+      "move": "Dash Attack",
+      "category": "Normals",
+      "startup": 7,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -13,
+            "max": -11
+          },
+          "stun": {
+            "min": 8,
+            "max": 8
+          },
+          "shieldRaw": "-13 to -11/-15 to -13"
+        },
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -15,
+            "max": -13
+          },
+          "stun": {
+            "min": 6,
+            "max": 6
+          },
+          "shieldRaw": "-13 to -11/-15 to -13"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Dash Attack",
+      "isProjectile": false
+    },
+    {
+      "move": "Down Air",
+      "category": "Aerials",
+      "startup": 17,
+      "hitboxes": [
+        {
+          "hitbox": "Clean",
+          "shieldSafety": {
+            "min": -17,
+            "max": -17
+          },
+          "stun": {
+            "min": 6,
+            "max": 6
+          },
+          "shieldRaw": "-17"
+        },
+        {
+          "hitbox": "Landing",
+          "shieldSafety": {
+            "min": -20,
+            "max": -20
+          },
+          "stun": {
+            "min": 2,
+            "max": 2
+          },
+          "shieldRaw": "-20/-16"
+        },
+        {
+          "hitbox": "Landing",
+          "shieldSafety": {
+            "min": -16,
+            "max": -16
+          },
+          "stun": {
+            "min": 6,
+            "max": 6
+          },
+          "shieldRaw": "-20/-16"
+        },
+        {
+          "hitbox": "Late",
+          "shieldSafety": {
+            "min": -18,
+            "max": -18
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-18"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Down Air",
+      "isProjectile": false
+    },
+    {
+      "move": "Down Smash",
+      "category": "Smashes",
+      "startup": 9,
+      "hitboxes": [
+        {
+          "hitbox": "Back Hit",
+          "shieldSafety": {
+            "min": -20,
+            "max": -20
+          },
+          "stun": {
+            "min": 9,
+            "max": 9
+          },
+          "shieldRaw": "-20"
+        },
+        {
+          "hitbox": "Front Hit",
+          "shieldSafety": {
+            "min": -29,
+            "max": -28
+          },
+          "stun": {
+            "min": 8,
+            "max": 8
+          },
+          "shieldRaw": "-29 to -28"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Down Smash",
+      "isProjectile": false
+    },
+    {
+      "move": "Down Throw",
+      "category": "Grabs/Throws",
+      "startup": 22,
+      "hitboxes": [
+        {
+          "hitbox": "Hit 1",
+          "shieldSafety": {
+            "min": -23,
+            "max": -22
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-23 to -22"
+        },
+        {
+          "hitbox": "Throw",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Down Throw",
+      "isProjectile": false
+    },
+    {
+      "move": "Down Tilt",
+      "category": "Normals",
+      "startup": 9,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -6,
+            "max": -5
+          },
+          "stun": {
+            "min": 7,
+            "max": 7
+          },
+          "shieldRaw": "-6 to -5"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Down Tilt",
+      "isProjectile": false
+    },
+    {
+      "move": "Forward Air",
+      "category": "Aerials",
+      "startup": 14,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -6,
+            "max": -6
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-6"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Forward Air",
+      "isProjectile": false
+    },
+    {
+      "move": "Forward Smash",
+      "category": "Smashes",
+      "startup": 16,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -22,
+            "max": -21
+          },
+          "stun": {
+            "min": 10,
+            "max": 10
+          },
+          "shieldRaw": "-22 to -21"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Forward Smash",
+      "isProjectile": false
+    },
+    {
+      "move": "Forward Throw",
+      "category": "Grabs/Throws",
+      "startup": 12,
+      "hitboxes": [
+        {
+          "hitbox": "Hit 1",
+          "shieldSafety": {
+            "min": -23,
+            "max": -22
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-23 to -22"
+        },
+        {
+          "hitbox": "Throw",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Forward Throw",
+      "isProjectile": false
+    },
+    {
+      "move": "Forward Tilt",
+      "category": "Normals",
+      "startup": 9,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -11,
+            "max": -7
+          },
+          "stun": {
+            "min": 9,
+            "max": 9
+          },
+          "shieldRaw": "-11 to -7"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Forward Tilt",
+      "isProjectile": false
+    },
+    {
+      "move": "Getup Attack",
+      "category": "Getup/Ledge",
+      "startup": 16,
+      "hitboxes": [
+        {
+          "hitbox": "Facing Down",
+          "shieldSafety": {
+            "min": -22,
+            "max": -16
+          },
+          "stun": {
+            "min": 7,
+            "max": 7
+          },
+          "shieldRaw": "-22 to -16"
+        },
+        {
+          "hitbox": "Facing Up",
+          "shieldSafety": {
+            "min": -22,
+            "max": -16
+          },
+          "stun": {
+            "min": 7,
+            "max": 7
+          },
+          "shieldRaw": "-22 to -16"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Getup Attack",
+      "isProjectile": false
+    },
+    {
+      "move": "Jab",
+      "category": "Normals",
+      "startup": 5,
+      "hitboxes": [
+        {
+          "hitbox": "Jab 1",
+          "shieldSafety": {
+            "min": -10,
+            "max": -9
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-10 to -9"
+        },
+        {
+          "hitbox": "Jab 2",
+          "shieldSafety": {
+            "min": -11,
+            "max": -10
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-11 to -10"
+        },
+        {
+          "hitbox": "Jab 3",
+          "shieldSafety": {
+            "min": -25,
+            "max": -24
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-25 to -24"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Jab",
+      "isProjectile": false
+    },
+    {
+      "move": "Ledge Attack",
+      "category": "Getup/Ledge",
+      "startup": 21,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -25,
+            "max": -23
+          },
+          "stun": {
+            "min": 9,
+            "max": 9
+          },
+          "shieldRaw": "-25 to -23"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Ledge Attack",
+      "isProjectile": false
+    },
+    {
+      "move": "Neutral Air",
+      "category": "Aerials",
+      "startup": 6,
+      "hitboxes": [
+        {
+          "hitbox": "Back Hit",
+          "shieldSafety": {
+            "min": -4,
+            "max": -4
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-4"
+        },
+        {
+          "hitbox": "Front Hit",
+          "shieldSafety": {
+            "min": -3,
+            "max": -3
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-3"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Neutral Air",
+      "isProjectile": false
+    },
+    {
+      "move": "Up Special",
+      "category": "Specials",
+      "startup": 6,
+      "hitboxes": [
+        {
+          "hitbox": "Air, First Hit Back",
+          "shieldSafety": {
+            "min": -70,
+            "max": -69
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-70 to -69"
+        },
+        {
+          "hitbox": "Air, First Hit Front",
+          "shieldSafety": {
+            "min": -72,
+            "max": -70
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-72 to -70"
+        },
+        {
+          "hitbox": "Air, Fourth Hit Back",
+          "shieldSafety": {
+            "min": -47,
+            "max": -47
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-47"
+        },
+        {
+          "hitbox": "Air, Fourth Hit Front",
+          "shieldSafety": {
+            "min": -51,
+            "max": -49
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-51 to -49"
+        },
+        {
+          "hitbox": "Air, Last Hit",
+          "shieldSafety": {
+            "min": -38,
+            "max": -34
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-38 to -34/-36 to -32"
+        },
+        {
+          "hitbox": "Air, Last Hit",
+          "shieldSafety": {
+            "min": -36,
+            "max": -32
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-38 to -34/-36 to -32"
+        },
+        {
+          "hitbox": "Air, Second Hit Back",
+          "shieldSafety": {
+            "min": -63,
+            "max": -62
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-63 to -62"
+        },
+        {
+          "hitbox": "Air, Second Hit Front",
+          "shieldSafety": {
+            "min": -66,
+            "max": -64
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-66 to -64"
+        },
+        {
+          "hitbox": "Air, Third HIt Back",
+          "shieldSafety": {
+            "min": -55,
+            "max": -54
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-55 to -54"
+        },
+        {
+          "hitbox": "Air, Third HIt Front",
+          "shieldSafety": {
+            "min": -60,
+            "max": -58
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-60 to -58"
+        },
+        {
+          "hitbox": "Ground, Body Hitboxes",
+          "shieldSafety": {
+            "min": -69,
+            "max": -29
+          },
+          "stun": {
+            "min": 2,
+            "max": 2
+          },
+          "shieldRaw": "-69 to -29"
+        },
+        {
+          "hitbox": "Ground, Final Hit",
+          "shieldSafety": {
+            "min": -25,
+            "max": -25
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-25"
+        },
+        {
+          "hitbox": "Ground, Sword Hitboxes",
+          "shieldSafety": {
+            "min": -69,
+            "max": -61
+          },
+          "stun": {
+            "min": 2,
+            "max": 2
+          },
+          "shieldRaw": "-69 to -61"
+        },
+        {
+          "hitbox": "Ground, Sword Hitboxes 2",
+          "shieldSafety": {
+            "min": -60,
+            "max": -29
+          },
+          "stun": {
+            "min": 2,
+            "max": 2
+          },
+          "shieldRaw": "-60 to -29"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Spin Attack",
+      "isProjectile": false
+    },
+    {
+      "move": "Trip Attack",
+      "category": "Getup/Ledge",
+      "startup": 19,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -24,
+            "max": -14
+          },
+          "stun": {
+            "min": 6,
+            "max": 6
+          },
+          "shieldRaw": "-24 to -14"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Trip Attack",
+      "isProjectile": false
+    },
+    {
+      "move": "Up Air",
+      "category": "Aerials",
+      "startup": 11,
+      "hitboxes": [
+        {
+          "hitbox": "Clean",
+          "shieldSafety": {
+            "min": -8,
+            "max": -8
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-8"
+        },
+        {
+          "hitbox": "Late",
+          "shieldSafety": {
+            "min": -9,
+            "max": -9
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-9"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Up Air",
+      "isProjectile": false
+    },
+    {
+      "move": "Up Smash",
+      "category": "Smashes",
+      "startup": 11,
+      "hitboxes": [
+        {
+          "hitbox": "Back, Late Hit",
+          "shieldSafety": {
+            "min": -21,
+            "max": -20
+          },
+          "stun": {
+            "min": 7,
+            "max": 7
+          },
+          "shieldRaw": "-21 to -20"
+        },
+        {
+          "hitbox": "Clean Hit, Feet Hitbox",
+          "shieldSafety": {
+            "min": -22,
+            "max": -20
+          },
+          "stun": {
+            "min": 9,
+            "max": 9
+          },
+          "shieldRaw": "-22 to -20"
+        },
+        {
+          "hitbox": "Clean Hit, Sword Hitbox",
+          "shieldSafety": {
+            "min": -21,
+            "max": -20
+          },
+          "stun": {
+            "min": 9,
+            "max": 9
+          },
+          "shieldRaw": "-21 to -20"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Up Smash",
+      "isProjectile": false
+    },
+    {
+      "move": "Up Throw",
+      "category": "Grabs/Throws",
+      "startup": 27,
+      "hitboxes": [
+        {
+          "hitbox": "Hit 1",
+          "shieldSafety": {
+            "min": -16,
+            "max": -14
+          },
+          "stun": {
+            "min": 6,
+            "max": 6
+          },
+          "shieldRaw": "-16 to -14/-17 to -15"
+        },
+        {
+          "hitbox": "Hit 1",
+          "shieldSafety": {
+            "min": -17,
+            "max": -15
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-16 to -14/-17 to -15"
+        },
+        {
+          "hitbox": "Throw",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Up Throw",
+      "isProjectile": false
+    },
+    {
+      "move": "Up Tilt",
+      "category": "Normals",
+      "startup": 8,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -11,
+            "max": -7
+          },
+          "stun": {
+            "min": 6,
+            "max": 6
+          },
+          "shieldRaw": "-11 to -7"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Up Tilt",
+      "isProjectile": false
+    },
+    {
+      "move": "ZAir",
+      "category": "Aerials",
+      "startup": 11,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -3,
+            "max": -3
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-3"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "ZAir",
+      "isProjectile": false
+    },
+    {
+      "move": "Grab",
+      "category": "Grabs/Throws",
+      "startup": 12,
+      "hitboxes": [
+        {
+          "hitbox": "Dash",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        },
+        {
+          "hitbox": "Pivot",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        },
+        {
+          "hitbox": "Standing",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Grab",
+      "isProjectile": false
+    },
+    {
+      "move": "Pummel",
+      "category": "Grabs/Throws",
+      "startup": 1,
+      "hitboxes": [
+        {
+          "hitbox": "Pummel",
+          "shieldSafety": {
+            "min": -3,
+            "max": -3
+          },
+          "stun": {
+            "min": 2,
+            "max": 2
+          },
+          "shieldRaw": "-3"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Pummel",
+      "isProjectile": false
+    }
+  ]
+}

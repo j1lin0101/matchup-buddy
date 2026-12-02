@@ -53,7 +53,7 @@ function ShieldBadge({ value, color }) {
 // scripts/fetch-melee-data.js flags these with shieldSafety.isProjectile and
 // reports raw shieldstun instead of a computed number.
 const PROJECTILE_COLOR = '#7B68EE'
-const PROJ_TOOLTIP = "This move is a projectile — the attacker isn't standing at the shield when it lands, so a normal on-shield frame advantage isn't meaningful. We show raw shield stun instead."
+const PROJ_TOOLTIP = "This hitbox is flagged as a projectile by the game and wiki, though it may not behave like a traditional projectile. Distance greatly impacts safety and follow-up potential, so we show raw shield stun instead of a frame advantage."
 
 function ProjectileBadge({ stun }) {
   const [visible, setVisible] = useState(false)
