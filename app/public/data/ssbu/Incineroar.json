@@ -1,1717 +1,1150 @@
 {
   "character": "Incineroar",
   "slug": "Incineroar",
-  "patch": "13.1",
-  "scrapedAt": "2026-08-16T21:39:42.025Z",
-  "sourceSheet": "69 - Incineroar",
+  "source": "dragdown.wiki SSBU_MoveData",
+  "scrapedAt": "2026-12-02T04:38:11.706Z",
   "moves": [
     {
-      "move": "Jab 1",
-      "category": "Normals",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "5",
-        "parsed": [
-          5
-        ]
-      },
-      "totalFrames": {
-        "raw": "23",
-        "parsed": [
-          23
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "2.5",
-        "parsed": [
-          2.5
-        ]
-      },
-      "shieldlag": {
-        "raw": "5",
-        "parsed": [
-          5
-        ]
-      },
-      "shieldstun": {
-        "raw": "4",
-        "parsed": [
-          4
-        ]
-      },
-      "advantage": {
-        "raw": "-14",
-        "parsed": [
-          -14
-        ]
-      },
-      "notes": "Transitions to jab 2 on frame 8"
-    },
-    {
-      "move": "Jab 2",
-      "category": "Normals",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "4",
-        "parsed": [
-          4
-        ]
-      },
-      "totalFrames": {
-        "raw": "31",
-        "parsed": [
-          31
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "2.8",
-        "parsed": [
-          2.8
-        ]
-      },
-      "shieldlag": {
-        "raw": "6",
-        "parsed": [
-          6
-        ]
-      },
-      "shieldstun": {
-        "raw": "4",
-        "parsed": [
-          4
-        ]
-      },
-      "advantage": {
-        "raw": "-23",
-        "parsed": [
-          -23
-        ]
-      },
-      "notes": "Transitions to jab 3 on frame 13"
-    },
-    {
-      "move": "Jab 3",
-      "category": "Normals",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "4",
-        "parsed": [
-          4
-        ]
-      },
-      "totalFrames": {
-        "raw": "37",
-        "parsed": [
-          37
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "6.7",
-        "parsed": [
-          6.7
-        ]
-      },
-      "shieldlag": {
-        "raw": "6",
-        "parsed": [
-          6
-        ]
-      },
-      "shieldstun": {
-        "raw": "7",
-        "parsed": [
-          7
-        ]
-      },
-      "advantage": {
-        "raw": "-26",
-        "parsed": [
-          -26
-        ]
-      },
-      "notes": null
-    },
-    {
-      "move": "Forward Tilt",
-      "category": "Normals",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "12",
-        "parsed": [
-          12
-        ]
-      },
-      "totalFrames": {
-        "raw": "36",
-        "parsed": [
-          36
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "13.0",
-        "parsed": [
-          13
-        ]
-      },
-      "shieldlag": {
-        "raw": "11",
-        "parsed": [
-          11
-        ]
-      },
-      "shieldstun": {
-        "raw": "12",
-        "parsed": [
-          12
-        ]
-      },
-      "advantage": {
-        "raw": "-12",
-        "parsed": [
-          -12
-        ]
-      },
-      "notes": null
-    },
-    {
-      "move": "Up Tilt",
-      "category": "Normals",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "6",
-        "parsed": [
-          6
-        ]
-      },
-      "totalFrames": {
-        "raw": "34",
-        "parsed": [
-          34
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "9.0",
-        "parsed": [
-          9
-        ]
-      },
-      "shieldlag": {
-        "raw": "7",
-        "parsed": [
-          7
-        ]
-      },
-      "shieldstun": {
-        "raw": "9",
-        "parsed": [
-          9
-        ]
-      },
-      "advantage": {
-        "raw": "-19",
-        "parsed": [
-          -19
-        ]
-      },
-      "notes": "Head intangibility on frame 6-11"
-    },
-    {
-      "move": "Down Tilt",
-      "category": "Normals",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "9",
-        "parsed": [
-          9
-        ]
-      },
-      "totalFrames": {
-        "raw": "29",
-        "parsed": [
-          29
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "9.0",
-        "parsed": [
-          9
-        ]
-      },
-      "shieldlag": {
-        "raw": "7",
-        "parsed": [
-          7
-        ]
-      },
-      "shieldstun": {
-        "raw": "9",
-        "parsed": [
-          9
-        ]
-      },
-      "advantage": {
-        "raw": "-11",
-        "parsed": [
-          -11
-        ]
-      },
-      "notes": "Leg intangibility on frame 8-12"
-    },
-    {
-      "move": "Dash Attack",
-      "category": "Normals",
-      "hitboxLabels": [
-        "Early",
-        "late"
+      "move": "Side Special",
+      "category": "Specials",
+      "startup": 1,
+      "hitboxes": [
+        {
+          "hitbox": "Early, Throw",
+          "shieldSafety": {
+            "min": -23,
+            "max": -14
+          },
+          "stun": {
+            "min": 11,
+            "max": 11
+          },
+          "shieldRaw": "-23 to -14"
+        },
+        {
+          "hitbox": "Failure, Throw",
+          "shieldSafety": {
+            "min": -28,
+            "max": -27
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-28 to -27"
+        },
+        {
+          "hitbox": "Grab Hitbox",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        },
+        {
+          "hitbox": "Lariat, Throw",
+          "shieldSafety": {
+            "min": -21,
+            "max": -10
+          },
+          "stun": {
+            "min": 18,
+            "max": 18
+          },
+          "shieldRaw": "-21 to -10"
+        }
       ],
-      "startup": {
-        "raw": "8",
-        "parsed": [
-          8
-        ]
-      },
-      "totalFrames": {
-        "raw": "41",
-        "parsed": [
-          41
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "13.0 / 9.0",
-        "parsed": [
-          13,
-          9
-        ]
-      },
-      "shieldlag": {
-        "raw": "9/7",
-        "parsed": [
-          9,
-          7
-        ]
-      },
-      "shieldstun": {
-        "raw": "12/9",
-        "parsed": [
-          12,
-          9
-        ]
-      },
-      "advantage": {
-        "raw": "-21",
-        "parsed": [
-          -21
-        ]
-      },
-      "notes": null
-    },
-    {
-      "move": "Forward Smash",
-      "category": "Smashes",
-      "hitboxLabels": [
-        "close",
-        "far"
-      ],
-      "startup": {
-        "raw": "16",
-        "parsed": [
-          16
-        ]
-      },
-      "totalFrames": {
-        "raw": "51",
-        "parsed": [
-          51
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "20.0 / 16.0",
-        "parsed": [
-          20,
-          16
-        ]
-      },
-      "shieldlag": {
-        "raw": "14/10",
-        "parsed": [
-          14,
-          10
-        ]
-      },
-      "shieldstun": {
-        "raw": "13/11",
-        "parsed": [
-          13,
-          11
-        ]
-      },
-      "advantage": {
-        "raw": "-22/-24",
-        "parsed": [
-          -22,
-          -24
-        ]
-      },
-      "notes": "Charge hold is frame 1"
-    },
-    {
-      "move": "Up Smash",
-      "category": "Smashes",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "13",
-        "parsed": [
-          13
-        ]
-      },
-      "totalFrames": {
-        "raw": "47",
-        "parsed": [
-          47
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "17.0",
-        "parsed": [
-          17
-        ]
-      },
-      "shieldlag": {
-        "raw": "10",
-        "parsed": [
-          10
-        ]
-      },
-      "shieldstun": {
-        "raw": "11",
-        "parsed": [
-          11
-        ]
-      },
-      "advantage": {
-        "raw": "-23",
-        "parsed": [
-          -23
-        ]
-      },
-      "notes": "Arm intangibility on frame 13-18. Charge hold is frame 5"
-    },
-    {
-      "move": "Down Smash",
-      "category": "Smashes",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "18",
-        "parsed": [
-          18
-        ]
-      },
-      "totalFrames": {
-        "raw": "57",
-        "parsed": [
-          57
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "17.0",
-        "parsed": [
-          17
-        ]
-      },
-      "shieldlag": {
-        "raw": "10",
-        "parsed": [
-          10
-        ]
-      },
-      "shieldstun": {
-        "raw": "11",
-        "parsed": [
-          11
-        ]
-      },
-      "advantage": {
-        "raw": "-28",
-        "parsed": [
-          -28
-        ]
-      },
-      "notes": "Charge hold is frame 1"
-    },
-    {
-      "move": "Neutral Air",
-      "category": "Aerials",
-      "hitboxLabels": [
-        "Early",
-        "late"
-      ],
-      "startup": {
-        "raw": "5",
-        "parsed": [
-          5
-        ]
-      },
-      "totalFrames": {
-        "raw": "41",
-        "parsed": [
-          41
-        ]
-      },
-      "landingLag": {
-        "raw": "11",
-        "parsed": [
-          11
-        ]
-      },
-      "baseDamage": {
-        "raw": "13.0 / 7.0",
-        "parsed": [
-          13,
-          7
-        ]
-      },
-      "shieldlag": {
-        "raw": "9/7",
-        "parsed": [
-          9,
-          7
-        ]
-      },
-      "shieldstun": {
-        "raw": "5/3",
-        "parsed": [
-          5,
-          3
-        ]
-      },
-      "advantage": {
-        "raw": "-6/-8",
-        "parsed": [
-          -6,
-          -8
-        ]
-      },
-      "notes": "Autocancels on frame 1-3 and 36 onward"
-    },
-    {
-      "move": "Forward Air",
-      "category": "Aerials",
-      "hitboxLabels": [
-        "Early close",
-        "far",
-        "Late close",
-        "far"
-      ],
-      "startup": {
-        "raw": "8",
-        "parsed": [
-          8
-        ]
-      },
-      "totalFrames": {
-        "raw": "44",
-        "parsed": [
-          44
-        ]
-      },
-      "landingLag": {
-        "raw": "14",
-        "parsed": [
-          14
-        ]
-      },
-      "baseDamage": {
-        "raw": "12.0 / 13.0\n9.0 / 9.6",
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": "9/10\n7/9",
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": "5/5\n4/4",
-        "parsed": null
-      },
-      "advantage": {
-        "raw": "-9/-9\n-10/-10",
-        "parsed": null
-      },
-      "notes": "Autocancels on frame 1-6 and 46 onward"
+      "isArseneRaw": false,
+      "rawAttack": "Alolan Whip",
+      "isProjectile": false
     },
     {
       "move": "Back Air",
       "category": "Aerials",
-      "hitboxLabels": [
-        "close",
-        "far"
+      "startup": 7,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -7,
+            "max": -7
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-7/-6"
+        },
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -6,
+            "max": -6
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-7/-6"
+        }
       ],
-      "startup": {
-        "raw": "7",
-        "parsed": [
-          7
-        ]
-      },
-      "totalFrames": {
-        "raw": "41",
-        "parsed": [
-          41
-        ]
-      },
-      "landingLag": {
-        "raw": "11",
-        "parsed": [
-          11
-        ]
-      },
-      "baseDamage": {
-        "raw": "11.0 / 13.0",
-        "parsed": [
-          11,
-          13
-        ]
-      },
-      "shieldlag": {
-        "raw": "8/10",
-        "parsed": [
-          8,
-          10
-        ]
-      },
-      "shieldstun": {
-        "raw": "4/5",
-        "parsed": [
-          4,
-          5
-        ]
-      },
-      "advantage": {
-        "raw": "-7/-6",
-        "parsed": [
-          -7,
-          -6
-        ]
-      },
-      "notes": "Autocancels on frame 1-5 and 36 onward"
-    },
-    {
-      "move": "Up Air",
-      "category": "Aerials",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "7",
-        "parsed": [
-          7
-        ]
-      },
-      "totalFrames": {
-        "raw": "31",
-        "parsed": [
-          31
-        ]
-      },
-      "landingLag": {
-        "raw": "8",
-        "parsed": [
-          8
-        ]
-      },
-      "baseDamage": {
-        "raw": "9.0",
-        "parsed": [
-          9
-        ]
-      },
-      "shieldlag": {
-        "raw": "7",
-        "parsed": [
-          7
-        ]
-      },
-      "shieldstun": {
-        "raw": "4",
-        "parsed": [
-          4
-        ]
-      },
-      "advantage": {
-        "raw": "-4",
-        "parsed": [
-          -4
-        ]
-      },
-      "notes": "Autocancels on frame 1-5 and 26 onward"
-    },
-    {
-      "move": "Down Air",
-      "category": "Aerials",
-      "hitboxLabels": [
-        "meteor",
-        "close",
-        "late"
-      ],
-      "startup": {
-        "raw": "16",
-        "parsed": [
-          16
-        ]
-      },
-      "totalFrames": {
-        "raw": "44",
-        "parsed": [
-          44
-        ]
-      },
-      "landingLag": {
-        "raw": "16",
-        "parsed": [
-          16
-        ]
-      },
-      "baseDamage": {
-        "raw": "15.0 / 14.0 / 9.0",
-        "parsed": [
-          15,
-          14,
-          9
-        ]
-      },
-      "shieldlag": {
-        "raw": "10/10/7",
-        "parsed": [
-          10,
-          10,
-          7
-        ]
-      },
-      "shieldstun": {
-        "raw": "5/5/4",
-        "parsed": [
-          5,
-          5,
-          4
-        ]
-      },
-      "advantage": {
-        "raw": "-11/-11/-12",
-        "parsed": [
-          -11,
-          -11,
-          -12
-        ]
-      },
-      "notes": "Autocancels on frame 1-3 and 45 onward"
-    },
-    {
-      "move": "Neutral Special",
-      "category": "Specials",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "5",
-        "parsed": [
-          5
-        ]
-      },
-      "totalFrames": {
-        "raw": "84",
-        "parsed": [
-          84
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "17.0 - 6.0",
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": "12-7",
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": "15-8",
-        "parsed": null
-      },
-      "advantage": {
-        "raw": "-64",
-        "parsed": [
-          -64
-        ]
-      },
-      "notes": "On the ground, Invincible on frame 5-6 and Arm invicibility on frame 7-57"
-    },
-    {
-      "move": "Side Special (grab)",
-      "category": "Specials",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "16",
-        "parsed": [
-          16
-        ]
-      },
-      "totalFrames": {
-        "raw": "57",
-        "parsed": [
-          57
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": null
-    },
-    {
-      "move": "Side Special (lariat)",
-      "category": "Specials",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "7",
-        "parsed": [
-          7
-        ]
-      },
-      "totalFrames": {
-        "raw": "47",
-        "parsed": [
-          47
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "20.0",
-        "parsed": [
-          20
-        ]
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Following a grab, successful window for a lariat is frame 43-47. Any later is a failure."
-    },
-    {
-      "move": "Side Special (back body drop)",
-      "category": "Specials",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "8",
-        "parsed": [
-          8
-        ]
-      },
-      "totalFrames": {
-        "raw": "42",
-        "parsed": [
-          42
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "12.0",
-        "parsed": [
-          12
-        ]
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "You can hold the button to guarantee this particular attack"
-    },
-    {
-      "move": "Side Special (failure)",
-      "category": "Specials",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": null,
-        "parsed": null
-      },
-      "totalFrames": {
-        "raw": "32",
-        "parsed": [
-          32
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "4.0",
-        "parsed": [
-          4
-        ]
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "4.0 recoil damage"
-    },
-    {
-      "move": "Up Special",
-      "category": "Specials",
-      "hitboxLabels": [
-        "rising",
-        "falling early",
-        "falling late",
-        "landing close",
-        "landing far"
-      ],
-      "startup": {
-        "raw": "11/38",
-        "parsed": [
-          11,
-          38
-        ]
-      },
-      "totalFrames": {
-        "raw": "79",
-        "parsed": [
-          79
-        ]
-      },
-      "landingLag": {
-        "raw": "61/35",
-        "parsed": [
-          61,
-          35
-        ]
-      },
-      "baseDamage": {
-        "raw": "3.0 / 7.0 / \n13.0 / 10.8 / 5.5",
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": "9/10/11/\n10/8",
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": "4/7/12/10/6",
-        "parsed": [
-          4,
-          7,
-          12,
-          10,
-          6
-        ]
-      },
-      "advantage": {
-        "raw": "-50/-54",
-        "parsed": [
-          -50,
-          -54
-        ]
-      },
-      "notes": "landing hitbox on frame 1. Arm intangibility on frame 13-26. Some kind of armor on frame 4-15\nTotal frames is if you never land during the dive. Second landing lag is if you land too late.\nCan grab ledges as early as frame 14 (facing toward) or 21 (facing away)\nThe falling hit does 3.5% base damage on an airborne opponent."
-    },
-    {
-      "move": "Down Special",
-      "category": "Specials",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": null,
-        "parsed": null
-      },
-      "totalFrames": {
-        "raw": "49",
-        "parsed": [
-          49
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Counter window 3-27. Next attack's damage increased by about 40% when successful"
-    },
-    {
-      "move": "Down Special (activation)",
-      "category": "Specials",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "7",
-        "parsed": [
-          7
-        ]
-      },
-      "totalFrames": {
-        "raw": "25",
-        "parsed": [
-          25
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "2.4",
-        "parsed": [
-          2.4
-        ]
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Invulnerable on frame 1-13 in addition to counter freeze frames and counterattack hitlag"
-    },
-    {
-      "move": "Grab",
-      "category": "Grabs/Throws",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "7",
-        "parsed": [
-          7
-        ]
-      },
-      "totalFrames": {
-        "raw": "37",
-        "parsed": [
-          37
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": null
-    },
-    {
-      "move": "Dash Grab",
-      "category": "Grabs/Throws",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "11",
-        "parsed": [
-          11
-        ]
-      },
-      "totalFrames": {
-        "raw": "45",
-        "parsed": [
-          45
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": null
-    },
-    {
-      "move": "Pivot Grab",
-      "category": "Grabs/Throws",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "12",
-        "parsed": [
-          12
-        ]
-      },
-      "totalFrames": {
-        "raw": "43",
-        "parsed": [
-          43
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": null
-    },
-    {
-      "move": "Pummel",
-      "category": "Grabs/Throws",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "1",
-        "parsed": [
-          1
-        ]
-      },
-      "totalFrames": {
-        "raw": "20",
-        "parsed": [
-          20
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "1.6",
-        "parsed": [
-          1.6
-        ]
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Total frames includes 15 frames of hitlag (plus one in 1v1)"
-    },
-    {
-      "move": "Forward Throw",
-      "category": "Grabs/Throws",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "58",
-        "parsed": [
-          58
-        ]
-      },
-      "totalFrames": {
-        "raw": "81",
-        "parsed": [
-          81
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "12.0",
-        "parsed": [
-          12
-        ]
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": null
+      "isArseneRaw": false,
+      "rawAttack": "Back Air",
+      "isProjectile": false
     },
     {
       "move": "Back Throw",
       "category": "Grabs/Throws",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "28/30",
-        "parsed": [
-          28,
-          30
-        ]
-      },
-      "totalFrames": {
-        "raw": "51",
-        "parsed": [
-          51
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "14.0",
-        "parsed": [
-          14
-        ]
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": null
+      "startup": 28,
+      "hitboxes": [
+        {
+          "hitbox": "Initial Hit",
+          "shieldSafety": {
+            "min": -10,
+            "max": -10
+          },
+          "stun": {
+            "min": 13,
+            "max": 13
+          },
+          "shieldRaw": "-10"
+        },
+        {
+          "hitbox": "Throw",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Back Throw",
+      "isProjectile": false
     },
     {
-      "move": "Up Throw",
-      "category": "Grabs/Throws",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "27",
-        "parsed": [
-          27
-        ]
-      },
-      "totalFrames": {
-        "raw": "55",
-        "parsed": [
-          55
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "12.0",
-        "parsed": [
-          12
-        ]
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": null
+      "move": "Up Special",
+      "category": "Specials",
+      "startup": 11,
+      "hitboxes": [
+        {
+          "hitbox": "Fall, Clean Sourspot",
+          "shieldSafety": {
+            "min": -15,
+            "max": -11
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-15 to -11"
+        },
+        {
+          "hitbox": "Fall, Clean Sweetspot",
+          "shieldSafety": {
+            "min": -7,
+            "max": 12
+          },
+          "stun": {
+            "min": 12,
+            "max": 12
+          },
+          "shieldRaw": "-7 to 12"
+        },
+        {
+          "hitbox": "Fall, Early",
+          "shieldSafety": {
+            "min": -13,
+            "max": -13
+          },
+          "stun": {
+            "min": 7,
+            "max": 7
+          },
+          "shieldRaw": "-13"
+        },
+        {
+          "hitbox": "Fall, Late Hitbox 1",
+          "shieldSafety": {
+            "min": -10,
+            "max": -8
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-10 to -8"
+        },
+        {
+          "hitbox": "Fall, Late Hitbox 2",
+          "shieldSafety": {
+            "min": -7,
+            "max": -5
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-7 to -5"
+        },
+        {
+          "hitbox": "Fall, Late Hitbox 2",
+          "shieldSafety": {
+            "min": -4,
+            "max": -2
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-4 to -2"
+        },
+        {
+          "hitbox": "Fall, Late Hitbox 3",
+          "shieldSafety": {
+            "min": -1,
+            "max": 4
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-1 to 4"
+        },
+        {
+          "hitbox": "Landing Explosion",
+          "shieldSafety": {
+            "min": -3411,
+            "max": -3411
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-3411/7 to -3111/7/-3511/7 to -3211/7"
+        },
+        {
+          "hitbox": "Landing Explosion",
+          "shieldSafety": {
+            "min": -3111,
+            "max": 7
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-3411/7 to -3111/7/-3511/7 to -3211/7"
+        },
+        {
+          "hitbox": "Landing Explosion",
+          "shieldSafety": {
+            "min": 7,
+            "max": 7
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-3411/7 to -3111/7/-3511/7 to -3211/7"
+        },
+        {
+          "hitbox": "Landing Explosion",
+          "shieldSafety": {
+            "min": -3511,
+            "max": -3511
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-3411/7 to -3111/7/-3511/7 to -3211/7"
+        },
+        {
+          "hitbox": "Landing Explosion",
+          "shieldSafety": {
+            "min": -3211,
+            "max": 7
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-3411/7 to -3111/7/-3511/7 to -3211/7"
+        },
+        {
+          "hitbox": "Landing Explosion",
+          "shieldSafety": {
+            "min": 7,
+            "max": 7
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-3411/7 to -3111/7/-3511/7 to -3211/7"
+        },
+        {
+          "hitbox": "Rise, Initial Hitbox",
+          "shieldSafety": {
+            "min": -11,
+            "max": -10
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-11 to -10/-9 to -8/-10 to -9"
+        },
+        {
+          "hitbox": "Rise, Initial Hitbox",
+          "shieldSafety": {
+            "min": -9,
+            "max": -8
+          },
+          "stun": {
+            "min": 6,
+            "max": 6
+          },
+          "shieldRaw": "-11 to -10/-9 to -8/-10 to -9"
+        },
+        {
+          "hitbox": "Rise, Initial Hitbox",
+          "shieldSafety": {
+            "min": -10,
+            "max": -9
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-11 to -10/-9 to -8/-10 to -9"
+        },
+        {
+          "hitbox": "Rise, Late Hitbox",
+          "shieldSafety": {
+            "min": -8,
+            "max": -7
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-8 to -7"
+        },
+        {
+          "hitbox": "Rise, Later Hitbox",
+          "shieldSafety": {
+            "min": -6,
+            "max": -3
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-6 to -3"
+        },
+        {
+          "hitbox": "Rise, Latest Hitbox",
+          "shieldSafety": {
+            "min": -2,
+            "max": 2
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-2 to 2"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Cross Chop",
+      "isProjectile": false
+    },
+    {
+      "move": "Neutral Special",
+      "category": "Specials",
+      "startup": 5,
+      "hitboxes": [
+        {
+          "hitbox": "Hit 1",
+          "shieldSafety": {
+            "min": -64,
+            "max": -62
+          },
+          "stun": {
+            "min": 15,
+            "max": 15
+          },
+          "shieldRaw": "-64 to -62/-67 to -65"
+        },
+        {
+          "hitbox": "Hit 1",
+          "shieldSafety": {
+            "min": -67,
+            "max": -65
+          },
+          "stun": {
+            "min": 12,
+            "max": 12
+          },
+          "shieldRaw": "-64 to -62/-67 to -65"
+        },
+        {
+          "hitbox": "Hit 2",
+          "shieldSafety": {
+            "min": -64,
+            "max": -63
+          },
+          "stun": {
+            "min": 11,
+            "max": 11
+          },
+          "shieldRaw": "-64 to -63/-65 to -64"
+        },
+        {
+          "hitbox": "Hit 2",
+          "shieldSafety": {
+            "min": -65,
+            "max": -64
+          },
+          "stun": {
+            "min": 10,
+            "max": 10
+          },
+          "shieldRaw": "-64 to -63/-65 to -64"
+        },
+        {
+          "hitbox": "Hit 3",
+          "shieldSafety": {
+            "min": -51,
+            "max": -50
+          },
+          "stun": {
+            "min": 10,
+            "max": 10
+          },
+          "shieldRaw": "-51 to -50/-52 to -51"
+        },
+        {
+          "hitbox": "Hit 3",
+          "shieldSafety": {
+            "min": -52,
+            "max": -51
+          },
+          "stun": {
+            "min": 9,
+            "max": 9
+          },
+          "shieldRaw": "-51 to -50/-52 to -51"
+        },
+        {
+          "hitbox": "Hit 4",
+          "shieldSafety": {
+            "min": -37,
+            "max": -36
+          },
+          "stun": {
+            "min": 10,
+            "max": 10
+          },
+          "shieldRaw": "-37 to -36/-39 to -38"
+        },
+        {
+          "hitbox": "Hit 4",
+          "shieldSafety": {
+            "min": -39,
+            "max": -38
+          },
+          "stun": {
+            "min": 8,
+            "max": 8
+          },
+          "shieldRaw": "-37 to -36/-39 to -38"
+        },
+        {
+          "hitbox": "Hit 5",
+          "shieldSafety": {
+            "min": -26,
+            "max": -25
+          },
+          "stun": {
+            "min": 8,
+            "max": 8
+          },
+          "shieldRaw": "-26 to -25/-28 to -27"
+        },
+        {
+          "hitbox": "Hit 5",
+          "shieldSafety": {
+            "min": -28,
+            "max": -27
+          },
+          "stun": {
+            "min": 6,
+            "max": 6
+          },
+          "shieldRaw": "-26 to -25/-28 to -27"
+        },
+        {
+          "hitbox": "Hit 6",
+          "shieldSafety": {
+            "min": -20,
+            "max": -19
+          },
+          "stun": {
+            "min": 8,
+            "max": 8
+          },
+          "shieldRaw": "-20 to -19/-22 to -21"
+        },
+        {
+          "hitbox": "Hit 6",
+          "shieldSafety": {
+            "min": -22,
+            "max": -21
+          },
+          "stun": {
+            "min": 6,
+            "max": 6
+          },
+          "shieldRaw": "-20 to -19/-22 to -21"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Darkest Lariat",
+      "isProjectile": false
+    },
+    {
+      "move": "Dash Attack",
+      "category": "Normals",
+      "startup": 8,
+      "hitboxes": [
+        {
+          "hitbox": "Clean",
+          "shieldSafety": {
+            "min": -21,
+            "max": -18
+          },
+          "stun": {
+            "min": 12,
+            "max": 12
+          },
+          "shieldRaw": "-21 to -18"
+        },
+        {
+          "hitbox": "Late",
+          "shieldSafety": {
+            "min": -20,
+            "max": -17
+          },
+          "stun": {
+            "min": 9,
+            "max": 9
+          },
+          "shieldRaw": "-20 to -17"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Dash Attack",
+      "isProjectile": false
+    },
+    {
+      "move": "Down Air",
+      "category": "Aerials",
+      "startup": 16,
+      "hitboxes": [
+        {
+          "hitbox": "Clean",
+          "shieldSafety": {
+            "min": -11,
+            "max": -11
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-11"
+        },
+        {
+          "hitbox": "Late",
+          "shieldSafety": {
+            "min": -12,
+            "max": -12
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-12"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Down Air",
+      "isProjectile": false
+    },
+    {
+      "move": "Down Smash",
+      "category": "Smashes",
+      "startup": 18,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -28,
+            "max": -26
+          },
+          "stun": {
+            "min": 11,
+            "max": 11
+          },
+          "shieldRaw": "-28 to -26"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Down Smash",
+      "isProjectile": false
     },
     {
       "move": "Down Throw",
       "category": "Grabs/Throws",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": "22",
-        "parsed": [
-          22
-        ]
-      },
-      "totalFrames": {
-        "raw": "33",
-        "parsed": [
-          33
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": "9.0",
-        "parsed": [
-          9
-        ]
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": null
+      "startup": 24,
+      "hitboxes": [
+        {
+          "hitbox": "Combo Starter",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Down Throw",
+      "isProjectile": false
     },
     {
-      "move": "Spot Dodge",
-      "category": "Defensive",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": null,
-        "parsed": null
-      },
-      "totalFrames": {
-        "raw": "21/26",
-        "parsed": [
-          21,
-          26
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Invulnerable on frame 3-17"
+      "move": "Down Tilt",
+      "category": "Normals",
+      "startup": 9,
+      "hitboxes": [
+        {
+          "hitbox": "Close Hitbox",
+          "shieldSafety": {
+            "min": -11,
+            "max": -9
+          },
+          "stun": {
+            "min": 9,
+            "max": 9
+          },
+          "shieldRaw": "-11 to -9"
+        },
+        {
+          "hitbox": "Far Hitbox",
+          "shieldSafety": {
+            "min": -11,
+            "max": -9
+          },
+          "stun": {
+            "min": 9,
+            "max": 9
+          },
+          "shieldRaw": "-11 to -9"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Down Tilt",
+      "isProjectile": false
     },
     {
-      "move": "Forward Roll",
-      "category": "Defensive",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": null,
-        "parsed": null
-      },
-      "totalFrames": {
-        "raw": "30",
-        "parsed": [
-          30
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Invulnerable on frame 4-15"
+      "move": "Forward Air",
+      "category": "Aerials",
+      "startup": 8,
+      "hitboxes": [
+        {
+          "hitbox": "Clean",
+          "shieldSafety": {
+            "min": -9,
+            "max": -9
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-9"
+        },
+        {
+          "hitbox": "Late",
+          "shieldSafety": {
+            "min": -10,
+            "max": -10
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-10"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Forward Air",
+      "isProjectile": false
     },
     {
-      "move": "Back Roll",
-      "category": "Defensive",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": null,
-        "parsed": null
-      },
-      "totalFrames": {
-        "raw": "35",
-        "parsed": [
-          35
-        ]
-      },
-      "landingLag": {
-        "raw": null,
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Invulnerable on frame 5-16"
+      "move": "Forward Smash",
+      "category": "Smashes",
+      "startup": 16,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -24,
+            "max": -22
+          },
+          "stun": {
+            "min": 11,
+            "max": 11
+          },
+          "shieldRaw": "-24 to -22/-22 to -20"
+        },
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -22,
+            "max": -20
+          },
+          "stun": {
+            "min": 13,
+            "max": 13
+          },
+          "shieldRaw": "-24 to -22/-22 to -20"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Forward Smash",
+      "isProjectile": false
     },
     {
-      "move": "Neutral Air Dodge",
-      "category": "Defensive",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": null,
-        "parsed": null
-      },
-      "totalFrames": {
-        "raw": "44",
-        "parsed": [
-          44
-        ]
-      },
-      "landingLag": {
-        "raw": "10",
-        "parsed": [
-          10
-        ]
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Invulnerable on frame 3-29"
+      "move": "Forward Throw",
+      "category": "Grabs/Throws",
+      "startup": 24,
+      "hitboxes": [
+        {
+          "hitbox": "Initial Hits",
+          "shieldSafety": {
+            "min": -52,
+            "max": -15
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-52 to -15"
+        },
+        {
+          "hitbox": "Initial Hits",
+          "shieldSafety": {
+            "min": -52,
+            "max": -15
+          },
+          "stun": {
+            "min": 6,
+            "max": 6
+          },
+          "shieldRaw": "-52 to -15"
+        },
+        {
+          "hitbox": "Initial Hits",
+          "shieldSafety": {
+            "min": -52,
+            "max": -15
+          },
+          "stun": {
+            "min": 8,
+            "max": 8
+          },
+          "shieldRaw": "-52 to -15"
+        },
+        {
+          "hitbox": "Initial Hits",
+          "shieldSafety": {
+            "min": -52,
+            "max": -15
+          },
+          "stun": {
+            "min": 10,
+            "max": 10
+          },
+          "shieldRaw": "-52 to -15"
+        },
+        {
+          "hitbox": "Throw",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Forward Throw",
+      "isProjectile": false
     },
     {
-      "move": "Dir. AD (down)",
-      "category": "Defensive",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": null,
-        "parsed": null
-      },
-      "totalFrames": {
-        "raw": "63",
-        "parsed": [
-          63
-        ]
-      },
-      "landingLag": {
-        "raw": "11-19",
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Invulnerable on frame 3-21"
+      "move": "Forward Tilt",
+      "category": "Normals",
+      "startup": 12,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -12,
+            "max": -10
+          },
+          "stun": {
+            "min": 12,
+            "max": 12
+          },
+          "shieldRaw": "-12 to -10/-13 to -11"
+        },
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -13,
+            "max": -11
+          },
+          "stun": {
+            "min": 11,
+            "max": 11
+          },
+          "shieldRaw": "-12 to -10/-13 to -11"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Forward Tilt",
+      "isProjectile": false
     },
     {
-      "move": "Dir. AD (diagonally down)",
-      "category": "Defensive",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": null,
-        "parsed": null
-      },
-      "totalFrames": {
-        "raw": "72",
-        "parsed": [
-          72
-        ]
-      },
-      "landingLag": {
-        "raw": "11-19",
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Invulnerable on frame 3-21"
+      "move": "Getup Attack",
+      "category": "Getup/Ledge",
+      "startup": 18,
+      "hitboxes": [
+        {
+          "hitbox": "Facing Down",
+          "shieldSafety": {
+            "min": -20,
+            "max": -14
+          },
+          "stun": {
+            "min": 7,
+            "max": 7
+          },
+          "shieldRaw": "-20 to -14"
+        },
+        {
+          "hitbox": "Facing Up",
+          "shieldSafety": {
+            "min": -20,
+            "max": -14
+          },
+          "stun": {
+            "min": 7,
+            "max": 7
+          },
+          "shieldRaw": "-20 to -14"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Getup Attack",
+      "isProjectile": false
     },
     {
-      "move": "Dir. AD (left or right)",
-      "category": "Defensive",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": null,
-        "parsed": null
-      },
-      "totalFrames": {
-        "raw": "76",
-        "parsed": [
-          76
-        ]
-      },
-      "landingLag": {
-        "raw": "11-19",
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Invulnerable on frame 3-21"
+      "move": "Jab",
+      "category": "Normals",
+      "startup": 4,
+      "hitboxes": [
+        {
+          "hitbox": "Jab 1",
+          "shieldSafety": {
+            "min": -14,
+            "max": -13
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-14 to -13"
+        },
+        {
+          "hitbox": "Jab 2",
+          "shieldSafety": {
+            "min": -23,
+            "max": -22
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-23 to -22"
+        },
+        {
+          "hitbox": "Jab 3",
+          "shieldSafety": {
+            "min": -26,
+            "max": -25
+          },
+          "stun": {
+            "min": 7,
+            "max": 7
+          },
+          "shieldRaw": "-26 to -25"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Jab",
+      "isProjectile": false
     },
     {
-      "move": "Dir. AD (diagonally up)",
-      "category": "Defensive",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": null,
-        "parsed": null
-      },
-      "totalFrames": {
-        "raw": "86",
-        "parsed": [
-          86
-        ]
-      },
-      "landingLag": {
-        "raw": "11-19",
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Invulnerable on frame 3-21"
+      "move": "Ledge Attack",
+      "category": "Getup/Ledge",
+      "startup": 24,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -21,
+            "max": -19
+          },
+          "stun": {
+            "min": 10,
+            "max": 10
+          },
+          "shieldRaw": "-21 to -19"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Ledge Attack",
+      "isProjectile": false
     },
     {
-      "move": "Dir. AD (up)",
-      "category": "Defensive",
-      "hitboxLabels": null,
-      "startup": {
-        "raw": null,
-        "parsed": null
-      },
-      "totalFrames": {
-        "raw": "96",
-        "parsed": [
-          96
-        ]
-      },
-      "landingLag": {
-        "raw": "11-19",
-        "parsed": null
-      },
-      "baseDamage": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldlag": {
-        "raw": null,
-        "parsed": null
-      },
-      "shieldstun": {
-        "raw": null,
-        "parsed": null
-      },
-      "advantage": {
-        "raw": null,
-        "parsed": null
-      },
-      "notes": "Invulnerable on frame 3-21"
+      "move": "Neutral Air",
+      "category": "Aerials",
+      "startup": 5,
+      "hitboxes": [
+        {
+          "hitbox": "Clean",
+          "shieldSafety": {
+            "min": -6,
+            "max": -6
+          },
+          "stun": {
+            "min": 5,
+            "max": 5
+          },
+          "shieldRaw": "-6"
+        },
+        {
+          "hitbox": "Late",
+          "shieldSafety": {
+            "min": -8,
+            "max": -8
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-8"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Neutral Air",
+      "isProjectile": false
+    },
+    {
+      "move": "Down Special",
+      "category": "Specials",
+      "startup": 3,
+      "hitboxes": [
+        {
+          "hitbox": "Catch",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "-"
+        },
+        {
+          "hitbox": "Success",
+          "shieldSafety": {
+            "min": -15,
+            "max": -14
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-15 to -14"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Revenge",
+      "isProjectile": false
+    },
+    {
+      "move": "Trip Attack",
+      "category": "Getup/Ledge",
+      "startup": 19,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -24,
+            "max": -11
+          },
+          "stun": {
+            "min": 6,
+            "max": 6
+          },
+          "shieldRaw": "-24 to -11"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Trip Attack",
+      "isProjectile": false
+    },
+    {
+      "move": "Up Air",
+      "category": "Aerials",
+      "startup": 7,
+      "hitboxes": [
+        {
+          "hitbox": "Primary Juggle Tool",
+          "shieldSafety": {
+            "min": -4,
+            "max": -4
+          },
+          "stun": {
+            "min": 4,
+            "max": 4
+          },
+          "shieldRaw": "-4"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Up Air",
+      "isProjectile": false
+    },
+    {
+      "move": "Up Smash",
+      "category": "Smashes",
+      "startup": 13,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": {
+            "min": -23,
+            "max": -18
+          },
+          "stun": {
+            "min": 11,
+            "max": 11
+          },
+          "shieldRaw": "-23 to -18"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Up Smash",
+      "isProjectile": false
+    },
+    {
+      "move": "Up Throw",
+      "category": "Grabs/Throws",
+      "startup": 27,
+      "hitboxes": [
+        {
+          "hitbox": null,
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Up Throw",
+      "isProjectile": false
+    },
+    {
+      "move": "Up Tilt",
+      "category": "Normals",
+      "startup": 6,
+      "hitboxes": [
+        {
+          "hitbox": "Early",
+          "shieldSafety": {
+            "min": -19,
+            "max": -17
+          },
+          "stun": {
+            "min": 9,
+            "max": 9
+          },
+          "shieldRaw": "-19 to -17"
+        },
+        {
+          "hitbox": "Late",
+          "shieldSafety": {
+            "min": -16,
+            "max": -14
+          },
+          "stun": {
+            "min": 9,
+            "max": 9
+          },
+          "shieldRaw": "-16 to -14"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Up Tilt",
+      "isProjectile": false
+    },
+    {
+      "move": "Grab",
+      "category": "Grabs/Throws",
+      "startup": 7,
+      "hitboxes": [
+        {
+          "hitbox": "Dash",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        },
+        {
+          "hitbox": "Pivot",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        },
+        {
+          "hitbox": "Standing",
+          "shieldSafety": null,
+          "stun": null,
+          "shieldRaw": "N/A"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Grab",
+      "isProjectile": false
+    },
+    {
+      "move": "Pummel",
+      "category": "Grabs/Throws",
+      "startup": 1,
+      "hitboxes": [
+        {
+          "hitbox": "Pummel",
+          "shieldSafety": {
+            "min": -2,
+            "max": -2
+          },
+          "stun": {
+            "min": 3,
+            "max": 3
+          },
+          "shieldRaw": "-2"
+        }
+      ],
+      "isArseneRaw": false,
+      "rawAttack": "Pummel",
+      "isProjectile": false
     }
-  ],
-  "forms": null
+  ]
 }

@@ -1,58 +1,48 @@
 'use strict';
 /**
  * fetch-ssbu-frame-data.js
- * Parses the community-maintained Smash Ultimate frame data spreadsheet
- * (Zapp Branniglenn's "Super Smash Bros. Ultimate Patch 13.1 Frame Data",
- * free to use/repurpose per its own GlossaryNotes tab) into per-character
- * JSON files under app/public/data/ssbu/, mirroring the shape of
- * app/public/data/ssbm/*.json (see scripts/fetch-melee-data.js).
+ * Parses dragdown.wiki's SSBU_MoveData Cargo table into per-character JSON
+ * files under app/public/data/ssbu/, mirroring the shape of
+ * app/public/data/ssbm/*.json (see scripts/fetch-melee-data.js) — one move
+ * per logical attack, carrying a `hitboxes: [{ hitbox, shieldSafety, stun,
+ * shieldRaw }]` array.
  *
- * Source: data/ssbu/frame-data-source.xlsx, committed to the repo rather
- * than fetched over network — this is a manually-shared community resource
- * updated per SSBU patch (not an API), so re-running this script means
- * replacing that file with a newer patch's copy first.
+ * This project tried dragdown once before (see memory: ssbu-data-status)
+ * and rolled it back: at the time, SSBU_MoveData was a thin 5-field table
+ * (chara/attack/name/active/safety as a single tooltip-mangled text cell)
+ * that didn't hold up to scrutiny. dragdown has since rebuilt the table
+ * from scratch — 28 columns, ~5,500 rows, one row per real in-game hitbox,
+ * each with its own damage/startup/total-frames/landing-lag/shield-lag/
+ * shield-stun/precomputed-safety — which is what this scraper now reads.
+ * Spot-checked against known-correct numbers before trusting it: Mario's
+ * Super Jump Punch "Initial Hit" active=3-6 (startup 3, matches the
+ * verified Up Special OOS=3f), Marth's Dolphin Slash active=5-6 (startup
+ * 5, matches the verified OOS=5f).
  *
- * Unlike the FightCore-based Melee scraper, this sheet already contains a
- * precomputed "Advantage" (on-shield frame advantage) column per the
- * glossary's documented formula, rather than raw ingredients we'd have to
- * derive shield safety from ourselves — that was the exact failure mode
- * that got the original dragdown.wiki-based SSBU scrape rolled back (see
- * memory: SSBU data status). We trust the sheet's own numbers here instead
- * of recomputing them.
+ * Unlike the spreadsheet this project used in between (one row per move,
+ * multiple hitbox values packed into a single "/"-joined cell), dragdown's
+ * rows already arrive pre-split per hitbox — "Forward Air" naturally has
+ * separate "Clean"/"Early"/"Late" rows with their own numbers — so this
+ * scraper's output shape mirrors Melee's and Rivals' (one move, a
+ * `hitboxes[]` array) instead of SSBU's previous `{raw, parsed}`
+ * slash-array convention, and this file no longer needs the
+ * hitbox-grouping override table that convention required.
  *
- * PARSING PHILOSOPHY — every one of Startup/Total Frames/Landing Lag/Base
- * Damage/Shieldlag/Shieldstun/Advantage is stored as { raw, parsed }: raw
- * preserves the exact source text always; parsed is a best-effort number
- * array, explicitly null whenever the cell isn't confidently machine-
- * parseable (a range like "-16 to +3", a "shieldbreak"/"N/A"/"?" sentinel,
- * a multi-line cell, or a character-state-variant cell using " | " as a
- * separator — e.g. Lucario's aura stages, Joker's Normal/Arsene). This
- * mirrors the lesson from this session's Melee Getup Attack bug: a wrong
- * silent parse is worse than no parse, so ambiguous cells surface as
- * null rather than a guessed number. Character-state variants and
- * whole-sheet alternate forms (Shulk's Monado Arts, Kirby's Copy
- * Abilities) are deliberately NOT parsed in this pass — see SKIPPED_SHEETS
- * and the "forms: null" placeholder below.
- *
- * "|+N|" / "[+N]" wrapping in the Advantage column is the sheet author's
- * own manual emphasis on notably positive (safe) numbers — confirmed by
- * checking every instance across the sheet (~20 of them, spanning a dozen
- * characters): 100% of wrapped values are positive, 100% of bare values in
- * the same cell are negative or zero. It's stripped and parsed as a plain
- * signed number, not a distinct meaning.
+ * PARSING PHILOSOPHY, unchanged from every prior scraper in this project:
+ * a wrong silent parse is worse than no parse. A cell that isn't
+ * confidently machine-parseable (an unrecognized sentinel, a shape this
+ * scraper doesn't understand) comes out null rather than guessed.
  */
 
 const fs = require('fs');
 const path = require('path');
-const ExcelJS = require('exceljs');
 const fetch = require('node-fetch');
 
-const SOURCE_XLSX = path.join(__dirname, '../data/ssbu/frame-data-source.xlsx');
-const OUT_DIR = path.join(__dirname, '../app/public/data/ssbu');
-const ROSTER_JSON = path.join(__dirname, '../app/public/data/ssbu/characters.json');
-const PATCH = '13.1';
+const CARGO_BASE = 'https://dragdown.wiki/wiki/Special:CargoExport';
 const SSBWIKI_API = 'https://www.ssbwiki.com/api.php';
 const UA = 'MatchupBuddy/1.0 (https://matchupbuddy.gg)';
+const OUT_DIR = path.join(__dirname, '../app/public/data/ssbu');
+const ROSTER_JSON = path.join(__dirname, '../app/public/data/ssbu/characters.json');
 
 async function withRetry(fn, label, attempts = 3) {
   for (let i = 1; i <= attempts; i++) {
@@ -65,209 +55,171 @@ async function withRetry(fn, label, attempts = 3) {
   }
 }
 
-// Sheets structurally incompatible with the canonical 9-column schema, or
-// bonus/supplementary sheets layered on top of a character's primary
-// moveset — skipped entirely rather than force-fit. Revisit each as its
-// own dedicated pass:
-//   - Ice Climbers: Player/AI split columns, desync-hitlag mechanic, no
-//     Startup/Total Frames/etc header at all.
-//   - Kirby (Copy Abilities) / Shulk (Arts): supplementary variant tables
-//     for a mechanic (copied moveset / Monado Art), not the character's
-//     own primary moves — the base 06/57 sheets already cover their real
-//     moveset.
-const SKIPPED_SHEETS = new Set([
-  'GlossaryNotes',
-  '15 - Ice Climbers',
-  '06 - Kirby (Copy Abilities)',
-  "57 - Shulk (Arts)",
-]);
-
-// Sheet name -> roster slug(s), matching app/public/data/ssbu/characters.json
-// exactly. Explicit (not derived from the sheet name string) since sheet
-// naming is inconsistent (missing spaces/dashes: "33- Squirtle",
-// "39 King Dedede", "74- Terry") and a handful of sheets cover two roster
-// slugs at once — true echo pairs that share one frame-data table because
-// they're frame-data-identical (Peach/Daisy, Pit/Dark Pit, Samus/Dark
-// Samus, Simon/Richter), unlike Ryu/Ken or Marth/Lucina/Roy/Chrom which
-// get their own dedicated "e" sheet for the handful of real differences.
-const SHEET_TO_SLUGS = {
-  '01 - Mario': ['Mario'],
-  '02 - Donkey Kong': ['Donkey_Kong'],
-  '03 - Link': ['Link'],
-  '04 -SamusDark Samus': ['Samus', 'Dark_Samus'],
-  '05 - Yoshi': ['Yoshi'],
-  '06 - Kirby': ['Kirby'],
-  '07 - Fox': ['Fox'],
-  '08 - Pikachu': ['Pikachu'],
-  '09 - Luigi': ['Luigi'],
-  '10 - Ness': ['Ness'],
-  '11 - Captain Falcon': ['Captain_Falcon'],
-  '12 - Jigglypuff': ['Jigglypuff'],
-  '13 - PeachDaisy': ['Peach', 'Daisy'],
-  '14 - Bowser': ['Bowser'],
-  '16 - Sheik': ['Sheik'],
-  '17 - Zelda': ['Zelda'],
-  '18 - Dr. Mario': ['Dr_Mario'],
-  '19 - Pichu': ['Pichu'],
-  '20 - Falco': ['Falco'],
-  '21 - Marth': ['Marth'],
-  '21e - Lucina': ['Lucina'],
-  '22 - Young Link': ['Young_Link'],
-  '23 - Ganondorf': ['Ganondorf'],
-  '24 - Mewtwo': ['Mewtwo'],
-  '25 - Roy': ['Roy'],
-  '25e - Chrom': ['Chrom'],
-  '26 - Mr. Game & Watch': ['Mr_Game_and_Watch'],
-  '27 - Meta Knight': ['Meta_Knight'],
-  '28 - PitDark Pit': ['Pit', 'Dark_Pit'],
-  '29 - Zero Suit Samus': ['Zero_Suit_Samus'],
-  '30 - Wario': ['Wario'],
-  '31 - Snake': ['Snake'],
-  '32 - Ike': ['Ike'],
-  '33- Squirtle': ['Squirtle'],
-  '34 - Ivysaur': ['Ivysaur'],
-  '35 - Charizard': ['Charizard'],
-  '36 - Diddy Kong': ['Diddy_Kong'],
-  '37 - Lucas': ['Lucas'],
-  '38 - Sonic': ['Sonic'],
-  '39 King Dedede': ['King_Dedede'],
-  '40 - Olimar': ['Olimar'],
-  '41 - Lucario': ['Lucario'],
-  '42 - R.O.B.': ['ROB'],
-  '43 - Toon Link': ['Toon_Link'],
-  '44 - Wolf': ['Wolf'],
-  '45 - Villager': ['Villager'],
-  '46 - Mega Man': ['Mega_Man'],
-  '47 - Wii Fit Trainer': ['Wii_Fit_Trainer'],
-  '48 - Rosalina & Luma': ['Rosalina_and_Luma'],
-  '49 - Little Mac': ['Little_Mac'],
-  '50 - Greninja': ['Greninja'],
-  '51 - Mii Brawler': ['Mii_Brawler'],
-  '52 - Mii Swordfighter': ['Mii_Swordfighter'],
-  '53 - Mii Gunner': ['Mii_Gunner'],
-  '54 - Palutena': ['Palutena'],
-  '55 - PAC-MAN': ['Pac-Man'],
-  '56 - Robin': ['Robin'],
-  '57 - Shulk': ['Shulk'],
-  '58 - Bowser Jr': ['Bowser_Jr'],
-  '59 - Duck Hunt': ['Duck_Hunt'],
-  '60 - Ryu': ['Ryu'],
-  '60e - Ken': ['Ken'],
-  '61 - Cloud': ['Cloud'],
-  '62 - Corrin': ['Corrin'],
-  '63 - Bayonetta': ['Bayonetta'],
-  '64 - Inkling': ['Inkling'],
-  '65 - Ridley': ['Ridley'],
-  '66 - SimonRichter': ['Simon', 'Richter'],
-  '67 - King K Rool': ['King_K_Rool'],
-  '68 - Isabelle': ['Isabelle'],
-  '69 - Incineroar': ['Incineroar'],
-  '70 - Piranha Plant': ['Piranha_Plant'],
-  '71 - Joker': ['Joker'],
-  '72 - Hero': ['Hero'],
-  '73 - Banjo & Kazooie': ['Banjo_and_Kazooie'],
-  '74- Terry': ['Terry'],
-  '75 - Byleth': ['Byleth'],
-  '76 - Min Min': ['Min_Min'],
-  '77 - Steve': ['Steve'],
-  '78 - Sephiroth': ['Sephiroth'],
-  '79 - Pyra': ['Pyra'],
-  '80 - Mythra': ['Mythra'],
-  '81 - Kazuya': ['Kazuya'],
-  '82 - Sora': ['Sora'],
-};
-
-// Header cell text -> logical column key, matched by case-insensitive
-// substring so the handful of sheets with extra state-dimension suffixes
-// ("Base Damage\nR/Y/B/W/P", "Advantage\n0% | 65% | 190%") or unrelated
-// bonus columns ("Special cancel?", "Tomes") still resolve their core
-// columns correctly — only recognized columns are read, anything else is
-// ignored rather than misread.
-const COLUMN_MATCHERS = [
-  ['startup', /^startup/i],
-  ['totalFrames', /^total frames/i],
-  ['landingLag', /^landing lag/i],
-  ['notes', /^additional notes/i],
-  ['baseDamage', /^base damage/i],
-  ['shieldlag', /^shieldlag/i],
-  ['shieldstun', /^shieldstun/i],
-  ['hitboxLabels', /which hitbox/i],
-  ['advantage', /^advantage/i],
-];
-
-// Row-name -> category, checked in this order; the first match wins.
-// Specials have no consistent naming scheme (character-flavored names like
-// "Fireball"/"Cape"/"Blaster"), so they're the positional default for any
-// row that doesn't match a more specific pattern and hasn't reached the
-// Grab/Throws phase yet — see classifyRow.
-// All patterns are anchored to the start of the move name and match only
-// the sheet's own canonical labels for these rows — a plain substring match
-// (e.g. "throw" or "grab" anywhere in the name) is NOT safe here: special
-// moves like Charizard's "Flamethrower", Snake's "Hand Grenade (neutral
-// throw)", and Pac-Man's "Bonus Fruit (throw)" all contain "throw" without
-// being a real grab-game throw, and once a row is misclassified the
-// phase-tracking state machine below never recovers (everything after it
-// falls into the same wrong category too) — confirmed this the hard way
-// when Charizard and Pac-Man came out with zero Specials.
-const NORMAL_PATTERN = /^(jab|rapid|dash attack|f-tilt|u-tilt|d-tilt)/i;
-const SMASH_PATTERN = /^[fud]-smash/i;
-const AERIAL_PATTERN = /^[nfbud]-air/i;
-const GRAB_THROW_PATTERN = /^(grab|dash grab|pivot grab|pummel|forward throw|back throw|up throw|down throw)/i;
-const DEFENSIVE_PATTERN = /^(spot dodge|forward roll|back roll|neutral air dodge|dir\.?\s*ad)/i;
-
-function classifyRow(moveName, phase) {
-  if (NORMAL_PATTERN.test(moveName)) return { category: 'Normals', phase: Math.max(phase, 1) };
-  if (SMASH_PATTERN.test(moveName)) return { category: 'Smashes', phase: Math.max(phase, 2) };
-  if (AERIAL_PATTERN.test(moveName)) return { category: 'Aerials', phase: Math.max(phase, 3) };
-  if (GRAB_THROW_PATTERN.test(moveName)) return { category: 'Grabs/Throws', phase: Math.max(phase, 5) };
-  if (DEFENSIVE_PATTERN.test(moveName)) return { category: 'Defensive', phase: Math.max(phase, 6) };
-  // No name match: Specials while we haven't reached Grab/Throws yet,
-  // otherwise fall back to whatever the current phase's category is (a
-  // stray unnamed-pattern row after throws/dodges started, e.g. a
-  // sub-variant line) rather than mis-bucketing it as Specials.
-  if (phase < 5) return { category: 'Specials', phase: Math.max(phase, 4) };
-  return { category: phase >= 6 ? 'Defensive' : 'Grabs/Throws', phase };
+function decodeEntities(str) {
+  return String(str)
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&amp;/g, '&');
 }
 
-// Expands the sheet's abbreviated move labels to full words, matching the
-// naming convention already used for Melee/Rivals (analysisMelee.js/
-// analysis.js — "Neutral Air" not "N-Air"). Applied after classifyRow (which
-// already matches the abbreviated forms), so this only touches the stored
-// label, not categorization. Anchored + word-boundary so it only rewrites
-// the move's own prefix, preserving any trailing variant text (e.g.
-// Snake's "F-Tilt 1"/"F-Tilt 2" -> "Forward Tilt 1"/"Forward Tilt 2").
-const ABBREVIATED_MOVE_RENAMES = [
-  [/^N-Air\b/i, 'Neutral Air'],
-  [/^F-Air\b/i, 'Forward Air'],
-  [/^B-Air\b/i, 'Back Air'],
-  [/^U-Air\b/i, 'Up Air'],
-  [/^D-Air\b/i, 'Down Air'],
-  [/^F-Tilt\b/i, 'Forward Tilt'],
-  [/^U-Tilt\b/i, 'Up Tilt'],
-  [/^D-Tilt\b/i, 'Down Tilt'],
-  [/^F-Smash\b/i, 'Forward Smash'],
-  [/^U-Smash\b/i, 'Up Smash'],
-  [/^D-Smash\b/i, 'Down Smash'],
-];
+/* ── Cargo fetch ──────────────────────────────────────────────────────── */
 
-function expandAbbreviatedMoveName(name) {
-  for (const [pattern, replacement] of ABBREVIATED_MOVE_RENAMES) {
-    if (pattern.test(name)) return name.replace(pattern, replacement);
+const MOVE_FIELDS = 'chara,attack,name,damage,active,total,safety,landlag,stun,shieldLag,notes';
+
+// SSBU_MoveData has ~5,485 rows; the server caps a single CargoExport
+// response at 5000, so page through with offset until a short page
+// signals the end.
+async function fetchAllMoveRows() {
+  const rows = [];
+  const pageSize = 5000;
+  let offset = 0;
+  for (;;) {
+    const params = new URLSearchParams({
+      tables: 'SSBU_MoveData',
+      fields: MOVE_FIELDS,
+      where: 'chara IS NOT NULL',
+      format: 'json',
+      limit: String(pageSize),
+      offset: String(offset),
+    });
+    const page = await withRetry(async () => {
+      const res = await fetch(`${CARGO_BASE}?${params}`, { headers: { 'User-Agent': UA } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }, `Fetching SSBU_MoveData rows ${offset}-${offset + pageSize}`);
+    rows.push(...page);
+    if (page.length < pageSize) break;
+    offset += pageSize;
   }
-  return name;
+  return rows;
 }
 
-/* ── Special-move name generalization ──
- *
- * The sheet labels each Specials-category row with the character's own
- * flavor name (e.g. Mario's "Super Jump Punch", Snake's "Cypher") rather
- * than a generic "Neutral/Side/Up/Down Special" label — the same problem
- * Melee's scraper solved (see fetch-melee-data.js) by cross-referencing
+/* ── Cell parsing ─────────────────────────────────────────────────────── */
+
+// dragdown wraps a charge-hold/held-longer variant as a tooltip on the base
+// (uncharged / released-immediately) number, e.g.
+// `<span class="tooltip">-36 to -35<span class="tooltiptext">-32 to -31
+// charged</span></span>` — this project only ever shows the base number
+// (consistent with how every other charge-hold move in this project is
+// handled: the worst/soonest-released case, never a guessed "charged"
+// alternative), so the inner tooltiptext is dropped entirely and the
+// outer wrapper unwrapped down to its own text.
+function stripTooltip(raw) {
+  let s = decodeEntities(String(raw));
+  s = s.replace(/<span[^>]*class="tooltiptext"[^>]*>[\s\S]*?<\/span>/gi, '');
+  s = s.replace(/<[^>]+>/g, '');
+  return s.trim();
+}
+
+const SENTINELS = new Set(['', 'n/a', 'na', 'nan', '-', '?', '??', 'none']);
+
+// Parses one bare-number-or-range segment ("−32", "-32 to -12") into
+// {min,max}, or null if it's a sentinel / not confidently parseable.
+function parseRangeSegment(segment) {
+  const s = segment.trim();
+  if (SENTINELS.has(s.toLowerCase())) return null;
+  const range = s.match(/^(-?\d+(?:\.\d+)?)\s*to\s*(-?\d+(?:\.\d+)?)$/i);
+  if (range) {
+    const a = parseFloat(range[1]);
+    const b = parseFloat(range[2]);
+    return { min: Math.min(a, b), max: Math.max(a, b) };
+  }
+  const single = s.match(/^-?\d+(?:\.\d+)?$/);
+  if (single) {
+    const v = parseFloat(s);
+    return { min: v, max: v };
+  }
+  return null;
+}
+
+// Parses a full cell (Advantage/"safety", or Shieldstun/"stun") into an
+// array of {min,max} — one entry per "/"-separated sub-hit a single
+// dragdown row still packs together with no further hitbox-name
+// distinction (e.g. Sephiroth's charged Flare tiers' Shieldstun "9/7").
+// Most cells have exactly one entry. Returns null (not an empty array)
+// if the cell is a bare sentinel, or if ANY sub-segment fails to parse —
+// a wrong silent parse is worse than no parse, so a cell that's partly
+// garbage is treated as entirely unparseable rather than guessed at.
+function parseMultiRange(raw) {
+  if (raw == null) return null;
+  const cleaned = stripTooltip(raw);
+  if (cleaned === '' || SENTINELS.has(cleaned.toLowerCase())) return null;
+  const segments = cleaned.split('/').map(s => s.trim()).filter(s => s !== '');
+  if (segments.length === 0) return null;
+  const parsed = segments.map(parseRangeSegment);
+  if (parsed.some(v => v === null)) return null;
+  return parsed;
+}
+
+// "active" -> startup: first integer found after stripping any tooltip
+// wrapper ("8-9" -> 8, "12, 37, 62" -> 12, "10,17,24,31" -> 10,
+// "2 + 19 Charging" -> 2). Returns null if none (e.g. "None").
+function parseStartup(raw) {
+  if (raw == null) return null;
+  const s = stripTooltip(raw);
+  const m = s.match(/-?\d+/);
+  return m ? parseInt(m[0], 10) : null;
+}
+
+// "Landing"/"Descent"/"Falling" hitboxes fire during a later, separate
+// phase of a move (landing lag, or the fall-back-down half of a
+// rise-then-fall recovery) and are not when the move is first thrown out
+// — excluded when computing a move's own startup. Mirrors the equivalent
+// check from this project's very first (now-retired) dragdown attempt.
+function isLatePhaseHitbox(name) {
+  return Boolean(name) && /landing|descent|\bfalling\b/i.test(name);
+}
+
+/* ── Category classification ─────────────────────────────────────────── */
+
+// Anchored to the start of the attack name — a plain substring match isn't
+// safe here (e.g. a Special move's own flavor name could coincidentally
+// contain "smash" or "throw"). Covers both the common full-word spelling
+// ("Forward Smash") and the per-character abbreviated spelling a handful
+// of wiki contributors used instead ("FSmash") — confirmed these
+// abbreviations are scoped to Kazuya/Ken/Ryu/Luigi/Samus/Toon Link/Young
+// Link/Zero Suit Samus by directly scanning every attack name on the
+// table before writing these patterns, not assumed.
+const JAB_PATTERN = /^(jab|rapid jab|cjab)/i;
+// Unanchored (unlike the other patterns here) — a handful of characters
+// put a qualifier BEFORE the direction word (Ridley's "Downward Forward
+// Tilt", an input-angled F-tilt variant) or a material-tier prefix before
+// the whole name (Steve's "Diamond: Up Tilt"). "Tilt" as a whole word is
+// distinctive enough on its own not to need anchoring the way "smash"
+// isn't either (see SMASH_PATTERN) — confirmed by scanning every
+// Specials-bucketed move across the whole roster for a stray "tilt"
+// before relying on this.
+const TILT_PATTERN = /\btilt\b/i;
+const DASH_ATTACK_PATTERN = /^(dash attack|da)\b/i;
+const SMASH_PATTERN = /smash/i;
+const AERIAL_PATTERN = /^(neutral|forward|back(ward)?|up|down|[nfbud])\s*a(ir|erial)\b/i;
+const ZAIR_PATTERN = /^z-?air$/i;
+const THROW_PATTERN = /^(cargo\s+)?(forward|back(ward)?|up(ward)?|down(ward)?|[fbud])\s*throw$/i;
+const GRAB_PATTERN = /^(dash\s+|pivot\s+|standing\s+)?grab$/i;
+const PUMMEL_PATTERN = /^pummel$/i;
+const GETUP_LEDGE_PATTERN = /^(getup attack|facedown[: ]|faceup[: ]|ledge attack|trip attack)/i;
+
+function classifyAttack(name) {
+  if (JAB_PATTERN.test(name)) return 'Normals';
+  if (TILT_PATTERN.test(name)) return 'Normals';
+  if (DASH_ATTACK_PATTERN.test(name)) return 'Normals';
+  if (SMASH_PATTERN.test(name)) return 'Smashes';
+  if (AERIAL_PATTERN.test(name) || ZAIR_PATTERN.test(name)) return 'Aerials';
+  if (THROW_PATTERN.test(name)) return 'Grabs/Throws';
+  if (GRAB_PATTERN.test(name) || PUMMEL_PATTERN.test(name)) return 'Grabs/Throws';
+  if (GETUP_LEDGE_PATTERN.test(name)) return 'Getup/Ledge';
+  return 'Specials';
+}
+
+/* ── Special-move name generalization (unchanged from the spreadsheet-era
+ * scraper — see that file's git history for the original design doc).
+ * The sheet labels each Specials-category move with the character's own
+ * flavor name (e.g. Mario's "Super Jump Punch") rather than a generic
+ * "Neutral/Side/Up/Down Special" label — cross-referenced against
  * ssbwiki.com's {{MovesetTable}} template, which names each of the four
  * special-move slots per character via nsname/ssname/usname/dsname params.
- * SSBU character pages use the exact same template param names (confirmed
- * directly against ssbwiki.com's live "<Name> (SSBU)" pages), so the same
- * technique applies here.
  */
 const SPECIAL_DIRECTIONS = [
   ['neutral', 'nsname', 'Neutral Special'],
@@ -276,40 +228,18 @@ const SPECIAL_DIRECTIONS = [
   ['down',    'dsname', 'Down Special'],
 ];
 
-// Echo pairs sharing one spreadsheet row (see SHEET_TO_SLUGS) use the
-// PRIMARY character's own ssbwiki flavor names for matching — the
-// spreadsheet's move-name text is written once for the pair and matches
-// the primary's names (e.g. "Peach Bomber" appears in both Peach.json and
-// Daisy.json, even though Daisy's own ssbwiki page documents her distinct
-// "Daisy Bomber"/"Daisy Parasol" flavor names — confirmed by direct
-// comparison against ssbwiki).
+// Echo pairs and near-echoes whose ssbwiki special-name lookup should use
+// a DIFFERENT character's page — full echoes with no flavor-name identity
+// of their own on ssbwiki either.
 const WIKI_NAME_SOURCE_OVERRIDES = {
   Daisy: 'Peach',
-  Dark_Samus: 'Samus',
-  Richter: 'Simon',
+  Nana: 'Ice Climbers',
+  Popo: 'Ice Climbers',
 };
 
-// Pit and Dark Pit are the one echo pair whose spreadsheet Neutral/Side
-// rows genuinely differ and are explicitly labeled "(Pit)"/"(Dark Pit)"
-// within the same shared sheet (unlike Peach/Daisy, Samus/Dark Samus, and
-// Simon/Richter, whose spreadsheet text is 100% identical for both
-// members) — confirmed by direct inspection. Both Pit.json and
-// Dark_Pit.json need BOTH characters' own flavor names available to match
-// against, not just one.
-const WIKI_NAME_MERGE_SOURCES = {
-  Pit: ['Pit', 'Dark Pit'],
-  Dark_Pit: ['Pit', 'Dark Pit'],
-};
-
-// Mii Fighters' ssbwiki pages don't use the standard MovesetTable
-// nsname/ssname/usname/dsname params at all — confirmed directly (their
-// {{MovesetTable}} has no such params). Their movesets are genuinely
-// customizable (3 selectable options per Neutral/Side/Up slot, 2-3 for
-// Down, picked at character select), so there's no single "the" special
-// per direction the way every other character has, and no wiki param to
-// cross-reference. Hand-grouped directly from the spreadsheet's own row
-// ordering instead — like every other character, it lists Neutral's
-// options, then Side's, then Up's, then Down's, in that order — verified
+// Mii Fighters have no wiki param for this at all (customizable movesets,
+// 3 selectable options per Neutral/Side/Up slot, 2-3 for Down) — hand-
+// grouped directly from dragdown's own attack names instead, verified
 // against each Mii's actual generated Specials list before use.
 const MII_SPECIAL_GROUPS = {
   Mii_Brawler: {
@@ -332,23 +262,23 @@ const MII_SPECIAL_GROUPS = {
   },
 };
 
-// A handful of ssbwiki flavor names differ from the spreadsheet's own
-// move-name text in ways that plain accent/punctuation normalization
-// doesn't cover (a genuinely different word, not just formatting) —
-// applied to the wiki-fetched flavor name to align it with the
-// spreadsheet's own wording.
+// A handful of ssbwiki flavor names differ from dragdown's own attack-name
+// text in ways that plain accent/punctuation normalization doesn't cover.
 const SPECIAL_NAME_CORRECTIONS = {
-  'Palutena Bow': "Palutena's Bow",
-  'Bow and Arrows': "Hero's Bow",       // Link only — Toon Link/Young Link's own wiki names already match
-  'Double-Edge Dance': 'Double Edged Dance', // Chrom/Roy
-  'Shield Breaker': 'Shieldbreaker',    // Marth/Lucina
-  'Megavitamins': 'Megavitamin',        // Dr. Mario — spreadsheet uses the singular
+  // ssbwiki's own nsname for Pit is "Palutena Bow" (missing both the
+  // apostrophe AND the "'s" entirely) — corrected straight to dragdown's
+  // own spelling ("Palutenas Bow", 's' attached with no apostrophe) rather
+  // than to the "proper" "Palutena's Bow", so the match is an exact
+  // string match and never needs apostrophe-insensitive comparison (which
+  // breaks matchOneAlternative's slice-based suffix extraction whenever
+  // normalization removes characters — confirmed the hard way via a
+  // mangled "Up Speciald" label before this correction was fixed).
+  'Palutena Bow': 'Palutenas Bow',
+  // ssbwiki's nsname for Link (and the two Links' own pages) is "Bow and
+  // Arrows", while dragdown's own attack name is "Hero's Bow".
+  'Bow and Arrows': "Hero's Bow",
 };
 
-// Strips accents and normalizes punctuation so "Pokémon Change" matches
-// "Pokemon Change" and "Abandon Ship!" matches "Abandon Ship" — real
-// mismatches between ssbwiki's prose formatting and the spreadsheet's
-// plainer move-name text, not different moves.
 function normalizeForMatch(s) {
   return s
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -364,72 +294,6 @@ function correctFlavorName(name) {
 
 function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-// Renames a Specials-category move from its character-specific flavor name
-// to a generic "<Direction> Special" label. Three shapes of match, tried in
-// order against each direction's flavor name (normalized for accents/
-// punctuation on both sides, e.g. "Pokémon Change" vs "Pokemon Change"):
-//   - Exact match                                    -> bare label
-//   - Flavor name is a PREFIX, followed by a
-//     space/slash/paren/end (e.g. "Screw Attack (air)",
-//     "Thunder/Elthunder/Arcthunder")                -> label + trailing text
-//   - Flavor name is a SUFFIX, preceded by a
-//     qualifier word (e.g. "Homing Missile", "True
-//     Hadoken", "Limit Blade Beam")                   -> qualifier + " " + label
-// Left alone if none of the four directions' flavor names match at all —
-// covers characters with no wiki data and genuine mismatches (e.g. Sora's
-// neutral special is generically named "Magic" on ssbwiki, but the sheet
-// lists each element by its own name — "Firaga"/"Thundaga"/"Blizzaga" —
-// which intentionally doesn't match, left as-is rather than guessed).
-//
-// keepOriginalName (used for the three Mii Fighters — see
-// MII_SPECIAL_GROUPS) appends the un-renamed flavor name in parens even on
-// an otherwise-bare exact match (e.g. "Up Special (Soaring Axe Kick)"
-// instead of a bare "Up Special") — a Mii's three selectable options per
-// slot would otherwise collapse into identical, indistinguishable rows.
-//
-// flavorNameSources is an array, usually of length 1 — Pit/Dark Pit are
-// the one pair needing more than one (see WIKI_NAME_MERGE_SOURCES), since
-// their sheet embeds both characters' own flavor names side by side.
-function applyDirectionSpecialName(name, flavorNameSources, keepOriginalName) {
-  for (const flavorNames of flavorNameSources || []) {
-    const renamed = applyDirectionSpecialNameFromOneSource(name, flavorNames, keepOriginalName);
-    if (renamed !== name) return renamed;
-  }
-  return name;
-}
-
-function applyDirectionSpecialNameFromOneSource(name, flavorNames, keepOriginalName) {
-  if (!flavorNames) return name;
-  const normName = normalizeForMatch(name);
-  for (const [key, , label] of SPECIAL_DIRECTIONS) {
-    const rawFlavor = flavorNames[key];
-    if (!rawFlavor) continue;
-    // Compound slots list multiple genuinely different specials sharing
-    // one input, separated by " / " (e.g. Hero's staged "Frizz / Frizzle /
-    // Kafrizz", Terry's "Burning Knuckle / Crack Shoot") — any alternative
-    // is a valid match for this direction.
-    const alternatives = rawFlavor.split('/').map(s => s.trim()).map(correctFlavorName);
-    for (const alt of alternatives) {
-      const normAlt = normalizeForMatch(alt);
-      if (!normAlt) continue;
-      if (normName === normAlt) {
-        return keepOriginalName ? `${label} (${name})` : label;
-      }
-      const prefixMatch = normName.match(new RegExp(`^${escapeRegExp(normAlt)}(\\s|/|\\()`));
-      if (prefixMatch) {
-        const suffix = name.slice(normAlt.length);
-        return keepOriginalName ? `${label} (${name})` : label + suffix;
-      }
-      const suffixMatch = normName.match(new RegExp(`(\\s)${escapeRegExp(normAlt)}$`));
-      if (suffixMatch) {
-        const qualifier = name.slice(0, name.length - normAlt.length).trim();
-        return keepOriginalName ? `${label} (${name})` : `${qualifier} ${label}`;
-      }
-    }
-  }
-  return name;
 }
 
 // Fetches ssbwiki.com's "<Name> (SSBU)" page for every character and parses
@@ -466,205 +330,515 @@ async function fetchSpecialNames(characterNames) {
   return result;
 }
 
-// Strips a "|+N|" or "[+N]" emphasis wrapper (see file header doc) down to
-// the plain signed number inside, if present.
-function unwrap(segment) {
-  const barMatch = segment.match(/^\|(.+)\|$/);
-  if (barMatch) return barMatch[1].trim();
-  const bracketMatch = segment.match(/^\[(.+)\]$/);
-  if (bracketMatch) return bracketMatch[1].trim();
-  return segment;
-}
-
-const STRICT_NUMBER = /^[+-]?\d+(\.\d+)?$/;
-
-function parseNumericSegment(segment) {
-  const unwrapped = unwrap(segment.trim());
-  if (!STRICT_NUMBER.test(unwrapped)) return null;
-  return Number(unwrapped);
-}
-
-// Parses one of Startup/Total Frames/Landing Lag/Base Damage/Shieldlag/
-// Shieldstun/Advantage. Always keeps the raw source string; `parsed` is a
-// number array split on "/" (the hitbox-variant separator), or null
-// whenever the cell isn't confidently parseable — see file header doc for
-// exactly which cases fall back to null.
-function parseVariantCell(raw) {
-  if (raw == null) return { raw: null, parsed: null };
-  const cleaned = String(raw).trim();
-  if (cleaned === '') return { raw: null, parsed: null };
-  // Multi-line cells (per-hit sub-grids like Shulk's 5-hit D-Smash) and
-  // " | " character-state-variant separators (Lucario's aura stages,
-  // Joker's Normal/Arsene, etc.) are deliberately deferred, not guessed —
-  // both need dedicated per-character handling, not a blind split.
-  if (cleaned.includes('\n') || cleaned.includes(' | ')) {
-    return { raw: cleaned, parsed: null };
+function matchOneAlternative(name, alt, label, keepOriginalName) {
+  const normName = normalizeForMatch(name);
+  const normAlt = normalizeForMatch(alt);
+  if (!normAlt) return null;
+  if (normName === normAlt) {
+    return keepOriginalName ? `${label} (${name})` : label;
   }
-  const segments = cleaned.split('/').map(s => s.trim());
-  const parsedSegments = segments.map(parseNumericSegment);
-  if (parsedSegments.some(v => v === null)) return { raw: cleaned, parsed: null };
-  return { raw: cleaned, parsed: parsedSegments };
+  const prefixMatch = normName.match(new RegExp(`^${escapeRegExp(normAlt)}(\\s|/|\\()`));
+  if (prefixMatch) {
+    const suffix = name.slice(normAlt.length);
+    return keepOriginalName ? `${label} (${name})` : label + suffix;
+  }
+  const suffixMatch = normName.match(new RegExp(`(\\s)${escapeRegExp(normAlt)}$`));
+  if (suffixMatch) {
+    const qualifier = name.slice(0, name.length - normAlt.length).trim();
+    return keepOriginalName ? `${label} (${name})` : `${qualifier} ${label}`;
+  }
+  return null;
 }
 
-function parseHitboxLabels(raw) {
-  if (raw == null) return null;
-  const labels = String(raw)
-    .split(/[/\n]/)
-    .map(s => s.trim())
-    .filter(Boolean);
-  return labels.length ? labels : null;
-}
+function applyDirectionSpecialNameFromOneSource(name, flavorNames, keepOriginalName) {
+  if (!flavorNames) return name;
+  for (const [key, , label] of SPECIAL_DIRECTIONS) {
+    const rawFlavor = flavorNames[key];
+    if (!rawFlavor) continue;
+    const alternatives = rawFlavor.split('/').map(s => s.trim()).map(correctFlavorName);
+    const sorted = [...alternatives].sort((a, b) => b.length - a.length);
 
-// Builds a { columnKey: 1-indexed column number } map from the sheet's
-// header row (row 1), so column position differences across sheets (see
-// COLUMN_MATCHERS doc) don't need per-sheet special-casing.
-function buildColumnMap(headerRow) {
-  const map = {};
-  headerRow.eachCell({ includeEmpty: false }, (cell, colNumber) => {
-    const text = String(cell.value || '').trim();
-    if (!text) return;
-    for (const [key, pattern] of COLUMN_MATCHERS) {
-      if (pattern.test(text)) {
-        map[key] = colNumber;
-        break;
+    if (name.includes('/')) {
+      const qualifierMatch = name.match(/\s*(\([^)]*\))\s*$/);
+      const qualifier = qualifierMatch ? qualifierMatch[1] : '';
+      const base = qualifierMatch ? name.slice(0, qualifierMatch.index) : name;
+      const segments = base.split('/').map(s => s.trim());
+      const resolvedSegments = segments.map(seg => {
+        for (const alt of sorted) {
+          const result = matchOneAlternative(seg, alt, label, false);
+          if (result) return result;
+        }
+        return seg;
+      });
+      const changed = resolvedSegments.some((r, i) => r !== segments[i]);
+      if (changed) {
+        const deduped = resolvedSegments.filter((r, i) => i === 0 || r !== resolvedSegments[i - 1]);
+        const rejoined = deduped.join('/') + (qualifier ? ` ${qualifier}` : '');
+        return keepOriginalName ? `${label} (${name})` : rejoined;
       }
     }
+
+    for (const alt of sorted) {
+      const result = matchOneAlternative(name, alt, label, keepOriginalName);
+      if (result) return result;
+    }
+  }
+  return name;
+}
+
+function applyDirectionSpecialName(name, flavorNameSources, keepOriginalName) {
+  for (const flavorNames of flavorNameSources || []) {
+    const renamed = applyDirectionSpecialNameFromOneSource(name, flavorNames, keepOriginalName);
+    if (renamed !== name) return renamed;
+  }
+  return name;
+}
+
+/* ── Projectile flagging (unchanged table from the spreadsheet-era
+ * scraper — cross-referenced against ssbwiki.com/Projectile, see that
+ * file's git history for the full per-entry verification notes). Matched
+ * by exact string, or as a prefix of the move name followed by a space or
+ * open-paren (so a renamed variant row like "Neutral Special (Dash
+ * Forward)" still counts).
+ */
+const PROJECTILE_MOVES = {
+  Banjo_and_Kazooie:  ['Neutral Special', 'Up Special', 'Down Special'],
+  Bayonetta:          ['Neutral Special'],
+  Bowser:             ['Neutral Special'],
+  Bowser_Jr:          ['Neutral Special', 'Up Special', 'Down Special'],
+  Byleth:             ['Neutral Special'],
+  Charizard:          ['Neutral Special'],
+  Cloud:              ['Neutral Special'],
+  Corrin:             ['Neutral Special'],
+  Daisy:              ['Neutral Special', 'Down Special'],
+  Dark_Pit:           ['Neutral Special'],
+  Dark_Samus:         ['Neutral Special', 'Side Special', 'Down Special'],
+  Diddy_Kong:         ['Neutral Special', 'Up Special', 'Down Special'],
+  Dr_Mario:           ['Neutral Special'],
+  Duck_Hunt:          ['Neutral Special', 'Side Special', 'Down Special'],
+  Falco:              ['Neutral Special'],
+  Fox:                ['Neutral Special'],
+  Greninja:           ['Neutral Special', 'Up Special'],
+  Hero:               ['Neutral Special', 'Up Special', 'Down Special'],
+  Inkling:            ['Neutral Special', 'Down Special'],
+  Isabelle:           ['Dash Attack', 'Forward Air', 'Back Air', 'Down Special'],
+  Ivysaur:            ['Neutral Special', 'Side Special'],
+  Joker:              ['Neutral Special', 'Side Special', 'Up Special'],
+  Kazuya:             ['Neutral Special'],
+  Ken:                ['Neutral Special'],
+  King_Dedede:        ['Neutral Special', 'Side Special', 'Up Special'],
+  King_K_Rool:        ['Neutral Special', 'Side Special'],
+  Kirby:              ['Neutral Special', 'Up Special'],
+  Link:               ['Forward Smash', 'Neutral Special', 'Side Special', 'Down Special'],
+  Lucario:            ['Neutral Special', 'Side Special'],
+  Lucas:              ['Neutral Special', 'Side Special', 'Up Special'],
+  Luigi:              ['Neutral Special'],
+  Mario:              ['Neutral Special', 'Down Special'],
+  Mega_Man:           ['Buster', 'Forward Tilt', 'Neutral Air', 'Forward Smash', 'Up Air', 'Down Air', 'Neutral Special', 'Side Special', 'Down Special'],
+  Mewtwo:             ['Neutral Special', 'Down Special'],
+  Mii_Brawler:        ['Neutral Special (Shot Put)'],
+  Mii_Gunner:         ['Forward Air', 'Neutral Special (Charge Blast)', 'Neutral Special (Laser Blaze)', 'Neutral Special (Grenade Launch)', 'Side Special (Flame Pillar)', 'Side Special (Stealth Burst)', 'Side Special (Gunner Missile (homing))', 'Side Special (Gunner Missile (super))', 'Up Special (Lunar Launch)', 'Down Special (Bomb Drop)'],
+  Mii_Swordfighter:   ['Neutral Special (Gale Strike)', 'Neutral Special (Shuriken of Light)', 'Side Special (Chakram)'],
+  Mr_Game_and_Watch:  ['Neutral Special', 'Forward Air', 'Up Air'],
+  Mythra:             ['Up Special'],
+  Ness:               ['Neutral Special', 'Side Special', 'Up Special'],
+  Olimar:             ['Forward Smash', 'Up Smash', 'Down Smash', 'Side Special'],
+  'Pac-Man':          ['Neutral Special', 'Down Special'],
+  Palutena:           ['Neutral Special', 'Side Special'],
+  Peach:              ['Neutral Special', 'Down Special'],
+  Pichu:              ['Neutral Special', 'Down Special'],
+  Pikachu:            ['Neutral Special', 'Down Special'],
+  Piranha_Plant:      ['Neutral Special', 'Side Special'],
+  Pit:                ['Neutral Special'],
+  Pyra:               ['Side Special'],
+  ROB:                ['Neutral Special', 'Side Special'],
+  Richter:            ['Neutral Special', 'Side Special', 'Down Special'],
+  Ridley:             ['Neutral Special'],
+  Robin:              ['Neutral Special', 'Side Special', 'Up Special'],
+  Rosalina_and_Luma:  ['Neutral Special', 'Side Special'],
+  Ryu:                ['Neutral Special'],
+  Samus:              ['Neutral Special', 'Side Special', 'Down Special'],
+  Sephiroth:          ['Neutral Special', 'Side Special', 'Down Special'],
+  Sheik:              ['Neutral Special', 'Side Special', 'Up Special'],
+  Simon:              ['Neutral Special', 'Side Special', 'Down Special'],
+  Snake:              ['Neutral Special', 'Side Special', 'Up Special', 'Down Special', 'Up Smash'],
+  Sonic:              ['Up Special'],
+  Sora:               ['Neutral Special'],
+  Squirtle:           ['Neutral Special'],
+  Steve:              ['Side Special', 'Down Special', 'Down Tilt', 'Down Smash', 'Down Air'],
+  Terry:              ['Neutral Special'],
+  Toon_Link:          ['Neutral Special', 'Side Special', 'Down Special'],
+  Villager:           ['Dash Attack', 'Forward Smash', 'Forward Air', 'Back Air', 'Side Special', 'Down Special'],
+  Wii_Fit_Trainer:    ['Neutral Special', 'Side Special'],
+  Wolf:               ['Neutral Special'],
+  Yoshi:              ['Up Special', 'Down Special'],
+  Young_Link:         ['Neutral Special', 'Side Special', 'Down Special'],
+  Zelda:              ['Side Special', 'Down Special'],
+  Zero_Suit_Samus:    ['Neutral Special'],
+};
+
+function isProjectileMove(slug, moveName) {
+  const entries = PROJECTILE_MOVES[slug] || [];
+  return entries.some(entry =>
+    moveName === entry || moveName.startsWith(entry + ' ') || moveName.startsWith(entry + '('));
+}
+
+/* ── Counter moves, and other non-selectable Specials ────────────────────
+ * Under the spreadsheet-era data source, a counter was two SEPARATE move
+ * rows — a stance with no hitbox of its own and a conditional retaliation
+ * strike — so a dedicated pairing+exclusion pass was needed to hide
+ * "stance" and "(attack)" rows that, together, carried no real number at
+ * all. dragdown's data already nests a counter's stance and its
+ * retaliation strike as two HITBOXES of one move (e.g. Joker's "Down
+ * Special (Rebel's Guard)" has a data-less "Guard" hitbox and a
+ * "Counterattack" hitbox that — for many characters, not just Sephiroth's
+ * Scintilla and Meta Knight's Dimensional Cape — DOES carry a real
+ * shield-safety number), so no pairing step is needed any more: a hitbox
+ * with no real data already contributes nothing to the Attacking
+ * breakdown on its own (see buildHitboxEntries + analysisSsbu.js), and
+ * analysisSsbu.js's getOOSOptions additionally skips offering a move as an
+ * OOS option at all when NONE of its hitboxes have real data — the exact
+ * same "only exclude when truly data-less" rule as before, just applied
+ * per-hitbox instead of needing an explicit base/child pairing.
+ *
+ * Command-grab specials (Diddy Kong's Monkey Flip, etc.) are a different
+ * case: a grab has no "on shield" outcome at all regardless of whether
+ * dragdown happens to give one of its sub-hitboxes a number, so these are
+ * still hand-excluded entirely.
+ */
+const GRAB_TYPE_SPECIALS = {
+  Diddy_Kong: ['Side Special'],
+};
+
+// Joker's Arsene state is inconsistently tagged on dragdown: most of his
+// Arsene-exclusive attacks get an explicit "(Arsene)" suffix on their own
+// name (e.g. "Gun (Arsene)"), but these three — his Persona's own named
+// abilities, which happen to have no non-Arsene counterpart sharing a raw
+// attack name at all — don't. Confirmed by direct inspection of every one
+// of Joker's raw attack names rather than assumed.
+const JOKER_ARSENE_EXCLUSIVE_RAW = new Set(['Eigaon', 'Tetrakarn / Makarakarn', 'Wings of Rebellion']);
+
+function isGrabTypeSpecial(slug, moveName) {
+  const bases = GRAB_TYPE_SPECIALS[slug] || [];
+  return bases.some(base => moveName === base || moveName.startsWith(base + ' ') || moveName.startsWith(base + '('));
+}
+
+function flagExcludedSpecials(slug, moves) {
+  return moves.map(m =>
+    (m.category === 'Specials' && isGrabTypeSpecial(slug, m.move)) ? { ...m, isExcludedSpecial: true } : m);
+}
+
+/* ── Grouping dragdown rows into moves ───────────────────────────────── */
+
+// Within one character's rows, pools every grab-connect attack (plain
+// "Grab" and, on characters whose data splits them out as their own
+// top-level attacks instead of nesting them as hitboxes of one "Grab",
+// "Dash Grab"/"Pivot Grab") into a single "Grab" move — the app only ever
+// shows one universal "Grab" OOS option, matching Melee/Rivals'
+// convention. "Pummel" is split back out as its own small Grabs/Throws
+// move (it has a real, distinct shield-safety number of its own and isn't
+// a selectable OOS option either way, since it only exists once a grab
+// has already connected).
+const GRAB_FAMILY_PATTERN = /^(dash\s+|pivot\s+|standing\s+)?grab$/i;
+
+function isPummelHitbox(name) {
+  return Boolean(name) && /pummel/i.test(name);
+}
+
+function isGrabReleaseHitbox(name) {
+  return Boolean(name) && /release/i.test(name);
+}
+
+// Builds one raw hitbox entry per sub-value a row's safety/stun cells
+// parse into (see parseMultiRange's doc — almost always exactly one).
+function buildHitboxEntries(row) {
+  const safetyList = parseMultiRange(row.safety);
+  const stunList = parseMultiRange(row.stun);
+  const count = Math.max(safetyList ? safetyList.length : 0, stunList ? stunList.length : 0, 1);
+  const entries = [];
+  for (let i = 0; i < count; i++) {
+    entries.push({
+      hitbox: row.name ? decodeEntities(row.name) : null,
+      shieldSafety: safetyList ? (safetyList[i] || safetyList[safetyList.length - 1]) : null,
+      stun: stunList ? (stunList[i] || stunList[stunList.length - 1]) : null,
+      shieldRaw: row.safety != null ? stripTooltip(row.safety) : null,
+    });
+  }
+  return entries;
+}
+
+// Groups one character's raw Cargo rows into moves: { move: <raw attack
+// name>, category, startup, hitboxes[] }. Category and startup are
+// derived once per group; Specials renaming and projectile/counter
+// flagging happen afterward, once the final generalized name is known.
+function groupRowsIntoMoves(rows) {
+  const order = [];
+  const byAttack = new Map();
+  rows.forEach(row => {
+    const attack = decodeEntities(row.attack);
+    if (!byAttack.has(attack)) {
+      byAttack.set(attack, []);
+      order.push(attack);
+    }
+    byAttack.get(attack).push(row);
   });
-  return map;
-}
 
-function cellText(row, colNumber) {
-  if (colNumber == null) return null;
-  const value = row.getCell(colNumber).value;
-  if (value == null) return null;
-  // exceljs returns rich-text cells as { richText: [{text}, ...] } instead
-  // of a plain string when the cell has mixed formatting (bold/italic runs
-  // within one cell) — flatten those back to plain text.
-  if (typeof value === 'object' && Array.isArray(value.richText)) {
-    return value.richText.map(r => r.text).join('');
+  // Pool the grab family into one "Grab" bucket (see GRAB_FAMILY_PATTERN's
+  // doc), peeling Pummel/Release sub-hitboxes out into their own entries.
+  const grabRows = [];
+  const pummelRows = [];
+  for (const attack of [...order]) {
+    if (!GRAB_FAMILY_PATTERN.test(attack)) continue;
+    const rowsForAttack = byAttack.get(attack);
+    rowsForAttack.forEach(row => {
+      if (isPummelHitbox(row.name)) pummelRows.push(row);
+      else if (!isGrabReleaseHitbox(row.name)) grabRows.push(row);
+    });
+    byAttack.delete(attack);
+    order.splice(order.indexOf(attack), 1);
   }
-  return String(value);
-}
-
-function parseSheet(sheet) {
-  const headerRow = sheet.getRow(1);
-  const cols = buildColumnMap(headerRow);
-  if (cols.startup == null || cols.totalFrames == null) {
-    throw new Error(`Sheet "${sheet.name}" is missing expected Startup/Total Frames columns`);
-  }
+  if (grabRows.length) { byAttack.set('Grab', grabRows); order.push('Grab'); }
+  if (pummelRows.length) { byAttack.set('Pummel', pummelRows); order.push('Pummel'); }
 
   const moves = [];
-  let phase = 0;
-  sheet.eachRow((row, rowNumber) => {
-    if (rowNumber === 1) return;
-    const moveNameRaw = cellText(row, 1); // column A holds the move name (its header cell is blank)
-    const moveName = moveNameRaw ? moveNameRaw.trim() : '';
-    if (!moveName) return; // blank separator row
+  order.forEach(attack => {
+    const attackRows = byAttack.get(attack);
+    const category = classifyAttack(attack);
 
-    const { category, phase: nextPhase } = classifyRow(moveName, phase);
-    phase = nextPhase;
-
-    moves.push({
-      move: moveName,
-      category,
-      hitboxLabels: parseHitboxLabels(cellText(row, cols.hitboxLabels)),
-      startup: parseVariantCell(cellText(row, cols.startup)),
-      totalFrames: parseVariantCell(cellText(row, cols.totalFrames)),
-      landingLag: parseVariantCell(cellText(row, cols.landingLag)),
-      baseDamage: parseVariantCell(cellText(row, cols.baseDamage)),
-      shieldlag: parseVariantCell(cellText(row, cols.shieldlag)),
-      shieldstun: parseVariantCell(cellText(row, cols.shieldstun)),
-      advantage: parseVariantCell(cellText(row, cols.advantage)),
-      notes: cellText(row, cols.notes),
+    let startup = null;
+    attackRows.forEach(row => {
+      if (isLatePhaseHitbox(row.name)) return;
+      const s = parseStartup(row.active);
+      if (s != null && (startup == null || s < startup)) startup = s;
     });
+
+    const hitboxes = [];
+    attackRows.forEach(row => hitboxes.push(...buildHitboxEntries(row)));
+
+    moves.push({ move: attack, category, startup, hitboxes });
   });
   return moves;
 }
 
-async function main() {
-  if (!fs.existsSync(SOURCE_XLSX)) {
-    throw new Error(`Source spreadsheet not found at ${SOURCE_XLSX}`);
-  }
-  fs.mkdirSync(OUT_DIR, { recursive: true });
+/* ── Echo / shared-data character mapping ────────────────────────────── */
 
+// Maps our roster slug -> the dragdown `chara` value(s) to pull rows from.
+// Most characters are 1:1 (roster display name === chara, modulo HTML
+// entity decoding, which happens after the lookup). The exceptions:
+//   - R.O.B. is stored as "ROB" (no periods).
+//   - Nana/Popo share one combined "Ice Climbers" entry.
+//   - Rosalina & Luma's kit is split across TWO chara values on dragdown:
+//     "Rosalina" (her own solo Normals/Smashes/Aerials — the numbers that
+//     matter for her own shield safety) and "Rosalina & Luma" (Grab/
+//     Throws/Specials, the moves where they act as one unit). Luma's own
+//     separate simultaneous hitbox ("Luma" chara) isn't incorporated —
+//     out of scope, same call this project has made before for Olimar's
+//     Pikmin-as-hitbox.
+//   - Dark Pit/Dark Samus/Richter are near-echoes: dragdown gives them
+//     only their OWN distinctly-named moves (2/5/1 attacks respectively)
+//     and expects everything else to come from their base character.
+const CHARA_SOURCES = {
+  ROB: ['ROB'],
+  Nana: ['Ice Climbers'],
+  Popo: ['Ice Climbers'],
+  Rosalina_and_Luma: ['Rosalina', 'Rosalina & Luma'],
+  // Daisy has no chara rows of her own on dragdown at all (a full echo,
+  // unlike Dark Pit/Dark Samus/Richter below, which have a handful of
+  // genuinely distinct moves) — she uses 100% of Peach's data, matching
+  // WIKI_NAME_SOURCE_OVERRIDES' equivalent treatment of her special names.
+  Daisy: ['Peach'],
+};
+
+const ECHO_OVERRIDE_BASE = {
+  Dark_Pit: 'Pit',
+  Dark_Samus: 'Samus',
+  Richter: 'Simon',
+  // Lucina has her own distinct Normals/Smashes/Aerials/Jab/Grab rows (no
+  // tipper sourspot/sweetspot mechanic, unlike Marth) but no Specials,
+  // Throws, Getup/Ledge/Trip rows of her own at all — those come
+  // entirely from Marth's base data.
+  Lucina: 'Marth',
+};
+
+function charaSourcesForSlug(slug, displayName) {
+  if (CHARA_SOURCES[slug]) return CHARA_SOURCES[slug];
+  return [displayName];
+}
+
+// Two different raw attacks occasionally generalize to the exact same
+// bare label — e.g. Sephiroth's "Flare"/"Megaflare"/"Gigaflare" (his
+// neutral special's three HP-threshold tiers) all have ssbwiki nsname
+// alternatives that don't share a common prefix/suffix with each other,
+// so none of them get a distinguishing qualifier from
+// applyDirectionSpecialName. Shown plain, two rows both labeled "Neutral
+// Special" would be indistinguishable in the UI — so any Specials-category
+// moves that collide on their generalized label get dragdown's own raw
+// attack name appended in parens, the same way Mii Fighters' three
+// options per slot are always kept distinguishable.
+// Zelda's own "Farore's Wind (Aerial, Disappearing" attack name is
+// missing its closing paren on dragdown's own page (a wiki typo, not
+// something this scraper introduced) — closed back up here rather than
+// left dangling in the generalized name.
+function closeDanglingParen(name) {
+  if (name.includes('(') && !name.includes(')')) return `${name})`;
+  return name;
+}
+
+function disambiguateCollidingLabels(moves) {
+  const countByLabel = new Map();
+  moves.forEach(m => {
+    if (m.category !== 'Specials') return;
+    countByLabel.set(m.move, (countByLabel.get(m.move) || 0) + 1);
+  });
+  return moves.map(m => {
+    if (m.category === 'Specials' && countByLabel.get(m.move) > 1 && m.rawAttack && m.rawAttack !== m.move) {
+      return { ...m, move: `${m.move} (${m.rawAttack})` };
+    }
+    return m;
+  });
+}
+
+/* ── Main ─────────────────────────────────────────────────────────────── */
+
+async function main() {
+  fs.mkdirSync(OUT_DIR, { recursive: true });
   const roster = JSON.parse(fs.readFileSync(ROSTER_JSON, 'utf8')).characters;
   const slugToDisplayName = new Map(roster.map(c => [c.slug, c.name]));
 
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(SOURCE_XLSX);
+  console.log('Fetching SSBU_MoveData from dragdown.wiki...');
+  const allRows = await fetchAllMoveRows();
+  console.log(`  ${allRows.length} rows fetched.`);
 
-  const sheetNames = workbook.worksheets.map(ws => ws.name);
-  const unmapped = sheetNames.filter(n => !SKIPPED_SHEETS.has(n) && !SHEET_TO_SLUGS[n]);
-  if (unmapped.length) {
-    throw new Error(`Unmapped sheet(s) found — add to SHEET_TO_SLUGS or SKIPPED_SHEETS: ${unmapped.join(', ')}`);
-  }
+  const rowsByChara = new Map();
+  allRows.forEach(row => {
+    const chara = decodeEntities(row.chara);
+    if (!rowsByChara.has(chara)) rowsByChara.set(chara, []);
+    rowsByChara.get(chara).push(row);
+  });
 
   console.log('Fetching special move names from ssbwiki.com...');
-  const allSlugs = Object.values(SHEET_TO_SLUGS).flat();
-  const wikiLookupNames = allSlugs.flatMap(slug => {
-    if (WIKI_NAME_MERGE_SOURCES[slug]) return WIKI_NAME_MERGE_SOURCES[slug];
-    const name = slugToDisplayName.get(WIKI_NAME_SOURCE_OVERRIDES[slug] || slug);
-    return name ? [name] : [];
-  });
+  const wikiLookupNames = roster.map(c => WIKI_NAME_SOURCE_OVERRIDES[c.slug] || c.name);
   const specialNames = await fetchSpecialNames([...new Set(wikiLookupNames)]);
-  const missingWikiData = allSlugs.filter(slug => {
-    if (MII_SPECIAL_GROUPS[slug]) return false;
-    if (WIKI_NAME_MERGE_SOURCES[slug]) return WIKI_NAME_MERGE_SOURCES[slug].every(n => !specialNames.has(n));
-    const displayName = slugToDisplayName.get(WIKI_NAME_SOURCE_OVERRIDES[slug] || slug);
-    return !displayName || !specialNames.has(displayName);
-  });
-  if (missingWikiData.length) {
-    console.log(`  No ssbwiki special-name data for: ${missingWikiData.join(', ')} (their Specials rows keep their original flavor names)`);
-  }
 
-  // Returns an array of flavor-name sources to try (usually one; Pit/Dark
-  // Pit get both, since their sheet embeds both characters' own names).
-  function flavorNamesForSlug(slug) {
+  function flavorNamesForSlug(slug, displayName) {
     if (MII_SPECIAL_GROUPS[slug]) {
       const g = MII_SPECIAL_GROUPS[slug];
       return [{ neutral: g.neutral.join('/'), side: g.side.join('/'), up: g.up.join('/'), down: g.down.join('/') }];
     }
-    if (WIKI_NAME_MERGE_SOURCES[slug]) {
-      return WIKI_NAME_MERGE_SOURCES[slug].map(n => specialNames.get(n)).filter(Boolean);
-    }
-    const displayName = slugToDisplayName.get(WIKI_NAME_SOURCE_OVERRIDES[slug] || slug);
-    const flavorNames = displayName ? specialNames.get(displayName) : null;
+    const lookupName = WIKI_NAME_SOURCE_OVERRIDES[slug] || displayName;
+    const flavorNames = specialNames.get(lookupName);
     return flavorNames ? [flavorNames] : [];
   }
 
+  const missingData = [];
+  const missingWikiNames = [];
   let written = 0;
-  for (const [sheetName, slugs] of Object.entries(SHEET_TO_SLUGS)) {
-    const sheet = workbook.getWorksheet(sheetName);
-    if (!sheet) {
-      console.log(`  WARNING: sheet "${sheetName}" not found in workbook, skipping`);
+
+  for (const { name: displayName, slug } of roster) {
+    const sources = charaSourcesForSlug(slug, displayName);
+    const rawRows = sources.flatMap(s => rowsByChara.get(s) || []);
+    if (!rawRows.length) { missingData.push(displayName); continue; }
+
+    const isMii = Boolean(MII_SPECIAL_GROUPS[slug]);
+    const flavorNames = flavorNamesForSlug(slug, displayName);
+    if (!isMii && !flavorNames.length) missingWikiNames.push(displayName);
+
+    const groupedMoves = groupRowsIntoMoves(rawRows).map(m => ({
+      ...m,
+      isArseneRaw: slug === 'Joker' && JOKER_ARSENE_EXCLUSIVE_RAW.has(m.move),
+    }));
+    const renameOne = (m, names) => {
+      const renamed = closeDanglingParen(m.category === 'Specials' ? applyDirectionSpecialName(m.move, names, isMii) : m.move);
+      return { ...m, rawAttack: m.move, move: renamed, isProjectile: isProjectileMove(slug, renamed) };
+    };
+    let renamedMoves = groupedMoves.map(m => renameOne(m, flavorNames));
+
+    // Near-echo override: layer the echo's own distinctly-named moves
+    // (already renamed, using ITS OWN flavor names) on top of the base
+    // character's full moveset (see ECHO_OVERRIDE_BASE). A base move is
+    // dropped from the merge if the echo already has a replacement for it
+    // — either the exact same raw attack name (Dark Samus's own "Dash
+    // Attack" replacing Samus's) or, for Specials, the same generalized
+    // direction slot (Dark Pit's "Silver Bow" replacing Pit's own neutral
+    // special under a completely different flavor name).
+    const echoBaseSlug = ECHO_OVERRIDE_BASE[slug];
+    if (echoBaseSlug) {
+      const baseDisplayName = slugToDisplayName.get(echoBaseSlug) || echoBaseSlug;
+      const baseRows = charaSourcesForSlug(echoBaseSlug, baseDisplayName).flatMap(s => rowsByChara.get(s) || []);
+      const baseFlavorNames = flavorNamesForSlug(echoBaseSlug, baseDisplayName);
+      const baseGrouped = groupRowsIntoMoves(baseRows);
+
+      // Exact-name exclusion must compare RAW attack names (Dark Samus's
+      // own "Super Missile" vs. Samus's own "Super Missile") — comparing
+      // post-rename names here would miss it entirely, since renaming
+      // happens identically on both sides and never collides by accident.
+      const ownRawNames = new Set(groupedMoves.map(m => m.move));
+      const ownDirectionSlots = new Set(
+        renamedMoves.filter(m => m.category === 'Specials').map(m => m.move.match(/^(Neutral|Side|Up|Down) Special/i)?.[0]).filter(Boolean)
+      );
+      const filteredBase = baseGrouped
+        .filter(raw => !ownRawNames.has(raw.move))
+        .map(m => renameOne(m, baseFlavorNames))
+        .filter(m => {
+          if (m.category !== 'Specials') return true;
+          const slot = m.move.match(/^(Neutral|Side|Up|Down) Special/i)?.[0];
+          return !(slot && ownDirectionSlots.has(slot));
+        });
+      renamedMoves = [...filteredBase, ...renamedMoves];
+    }
+
+    renamedMoves = disambiguateCollidingLabels(renamedMoves);
+
+    if (slug === 'Joker') {
+      // Only moves that actually change under Arsene (every physical, most
+      // Specials) get their own "(Arsene)" row on dragdown — Grab/Throws,
+      // Getup/Ledge/Trip Attack don't change state at all and have no
+      // Arsene-tagged counterpart. Those are shared identically into both
+      // output files rather than left out of Arsene Joker's file entirely
+      // (which would otherwise leave him with no Grab OOS option, etc.).
+      const base = [];
+      const arsene = [];
+      const arseneBaseNames = new Set();
+      renamedMoves.forEach(m => {
+        const arseneMatch = m.move.match(/^(.*)\s*\(Arsene\)$/i);
+        if (arseneMatch) arseneBaseNames.add(arseneMatch[1].trim());
+        else if (m.isArseneRaw) arseneBaseNames.add(m.move);
+      });
+      renamedMoves.forEach(m => {
+        const arseneMatch = m.move.match(/^(.*)\s*\(Arsene\)$/i);
+        if (arseneMatch) {
+          arsene.push({ ...m, move: arseneMatch[1].trim() });
+        } else if (m.isArseneRaw) {
+          arsene.push(m);
+        } else {
+          base.push(m);
+          if (!arseneBaseNames.has(m.move)) arsene.push(m);
+        }
+      });
+      writeCharacterFile('Joker', flagExcludedSpecials('Joker', base), displayName);
+      writeCharacterFile('Arsene_Joker', flagExcludedSpecials('Joker', arsene), 'Arsene Joker');
+      written += 2;
       continue;
     }
-    const baseMoves = parseSheet(sheet);
-    for (const slug of slugs) {
-      const flavorNames = flavorNamesForSlug(slug);
-      const isMii = Boolean(MII_SPECIAL_GROUPS[slug]);
-      const moves = baseMoves.map(m => {
-        const expanded = expandAbbreviatedMoveName(m.move);
-        const renamed = m.category === 'Specials' ? applyDirectionSpecialName(expanded, flavorNames, isMii) : expanded;
-        return { ...m, move: renamed };
-      });
-      const out = {
-        character: slugToDisplayName.get(slug) || slug.replace(/_/g, ' '),
-        slug,
-        patch: PATCH,
-        scrapedAt: new Date().toISOString(),
-        sourceSheet: sheetName,
-        moves,
-        forms: null,
-      };
-      fs.writeFileSync(path.join(OUT_DIR, `${slug}.json`), JSON.stringify(out, null, 2) + '\n');
-      written++;
-    }
-    console.log(`  ${sheetName} -> ${slugs.join(', ')} (${baseMoves.length} moves)`);
+
+    writeCharacterFile(slug, flagExcludedSpecials(slug, renamedMoves), displayName);
+    written++;
   }
 
   console.log(`\nWrote ${written} character files to ${OUT_DIR}`);
-  console.log(`Skipped: ${[...SKIPPED_SHEETS].filter(s => s !== 'GlossaryNotes').join(', ')}`);
+  if (missingData.length) console.log(`  WARNING: no SSBU_MoveData rows found for: ${missingData.join(', ')}`);
+  if (missingWikiNames.length) console.log(`  No ssbwiki special-name data for: ${missingWikiNames.join(', ')} (their Specials keep dragdown's own flavor names)`);
+}
+
+function writeCharacterFile(slug, moves, character) {
+  const out = {
+    character,
+    slug,
+    source: 'dragdown.wiki SSBU_MoveData',
+    scrapedAt: new Date().toISOString(),
+    moves,
+  };
+  fs.writeFileSync(path.join(OUT_DIR, `${slug}.json`), JSON.stringify(out, null, 2) + '\n');
 }
 
 main().catch(err => { console.error(err); process.exit(1); });

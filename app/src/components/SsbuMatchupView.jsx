@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { useCharacterData } from '../hooks/useMatchupData'
 import {
   getDisplayOOSOptions,
@@ -14,9 +14,91 @@ function nameToSlug(name) {
   return name.replace(/&/g, 'and').replace(/[.]/g, '').replace(/\s+/g, '_')
 }
 
+// Characters with an alternate form scraped as its own separate character
+// file (see scripts/fetch-ssbu-frame-data.js — Joker's Persona 5 "Arsene"
+// awakening state gets its own Arsene_Joker.json, mirroring Rivals of
+// Aether 2's Gouie/Big Gouie pattern in MatchupView.jsx). The toggle only
+// swaps which data file loads and which name flows into analysis/display —
+// routing, icon, and tab-icon slugs stay pinned to the base roster
+// character since Arsene Joker isn't a selectable roster entry and has no
+// icon of its own.
+const CHARACTER_FORMS = {
+  Joker: [
+    { id: 'normal', label: 'Normal', charName: 'Joker' },
+    { id: 'arsene', label: 'Arsene', charName: 'Arsene Joker' },
+  ],
+}
+
 const SAFE_COLOR = 'var(--safe)'
 const RISKY_COLOR = 'var(--risky)'
 const PUNISH_COLOR = 'var(--punish)'
+const TOOLBAR_H = 'var(--toolbar-h)'
+
+// Mirrors Melee's own OOS_FILTER_GROUPS convention (MeleeMatchupView.jsx),
+// itself mirroring Rivals' MatchupView.jsx.
+const OOS_FILTER_GROUPS = [...CATEGORY_ORDER, 'Misc']
+
+// Mirrors Melee's own SegmentedToggle exactly (MeleeMatchupView.jsx),
+// itself mirroring Rivals' MatchupView.jsx.
+function SegmentedToggle({ options, value, onChange, activeColor }) {
+  return (
+    <div className="segmented-toggle" style={{
+      display: 'flex', alignItems: 'stretch', height: TOOLBAR_H,
+      border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden',
+    }}>
+      {options.map((opt, i) => {
+        const active = value === opt.value
+        return (
+          <button
+            key={String(opt.value)}
+            onClick={() => onChange(opt.value)}
+            aria-label={opt.title || opt.label}
+            title={opt.title || opt.label}
+            style={{
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
+              height: TOOLBAR_H, padding: opt.icon ? '0 12px' : '0 14px',
+              border: 'none',
+              borderLeft: i > 0 ? '1px solid var(--border)' : 'none',
+              background: active ? activeColor + '22' : 'var(--surface)',
+              color: active ? activeColor : 'var(--muted)',
+              fontSize: '0.72rem', fontWeight: 600, lineHeight: 1,
+              cursor: 'pointer', transition: 'all 0.15s',
+            }}
+          >
+            {opt.icon}
+            {opt.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function SimplifiedIcon() {
+  return (
+    <svg width="15" height="12" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <rect x="1" y="1" width="16" height="12" rx="1.5" />
+      <line x1="9" y1="1" x2="9" y2="13" />
+    </svg>
+  )
+}
+
+function ExpandedIcon() {
+  return (
+    <svg width="15" height="12" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <rect x="1" y="1" width="16" height="12" rx="1.5" />
+      <line x1="5" y1="1" x2="5" y2="13" />
+      <line x1="9" y1="1" x2="9" y2="13" />
+      <line x1="13" y1="1" x2="13" y2="13" />
+    </svg>
+  )
+}
+
+// A thin vertical rule placed between separate toolbar units. Hidden on mobile,
+// where the toolbar stacks vertically instead (see .toolbar-row in index.css).
+function ToolbarDivider() {
+  return <div className="toolbar-divider" style={{ width: '1px', alignSelf: 'stretch', background: 'var(--border)' }} />
+}
 
 function HelpModal({ onClose }) {
   return (
@@ -137,8 +219,8 @@ function Section({ title, accent, subtitle, tooltip, children }) {
   )
 }
 
-function CharColumnHeader({ name, accent }) {
-  const slug = nameToSlug(name)
+function CharColumnHeader({ name, accent, iconName }) {
+  const slug = nameToSlug(iconName || name)
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 4px' }}>
       <img
@@ -153,15 +235,37 @@ function CharColumnHeader({ name, accent }) {
   )
 }
 
+// Normal/Arsene form toggle for characters with an alternate form (currently
+// just Joker — see CHARACTER_FORMS). Reused both under CharColumnHeader on
+// the Overview tab and as an extra toolbar line on the Attacking tabs.
+function FormToggle({ forms, value, onChange, accent, baseChar, style }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', ...style }}>
+      <span style={{ fontSize: '0.65rem', fontWeight: 700, color: accent, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+        {baseChar}:
+      </span>
+      <SegmentedToggle
+        activeColor={accent}
+        value={value}
+        onChange={onChange}
+        options={forms.map(f => ({ value: f.id, label: f.label }))}
+      />
+    </div>
+  )
+}
+
 function EmptyNote({ children }) {
   return <p style={{ color: 'var(--muted)', fontSize: '0.85rem', padding: '10px 16px' }}>{children}</p>
 }
 
-// Formats an Advantage array (from analysisSsbu — always at least one
-// number when present) as a badge label: "+3" for a single positive value,
-// "-15/-16" when the source gave multiple hitbox-variant values.
-function formatAdvantage(advantage) {
-  return advantage.map(v => `${v > 0 ? '+' : ''}${v}`).join('/')
+// Formats a { min, max } range (from analysisSsbu's per-hitbox
+// shieldSafety/stun — dragdown's own "safety"/"stun" cell occasionally
+// gives a real range for one hitbox, e.g. a charge-hold move's released-
+// early-vs-late window) as a badge label: "+3" when min===max, "-16/-15"
+// otherwise. Mirrors MeleeMatchupView.jsx's ShieldBadge exactly.
+function formatAdvantage({ min, max }) {
+  const fmt = v => `${v > 0 ? '+' : ''}${v}`
+  return min === max ? fmt(max) : `${fmt(min)}/${fmt(max)}`
 }
 
 function advantageColor(worst) {
@@ -170,8 +274,137 @@ function advantageColor(worst) {
   return PUNISH_COLOR
 }
 
-function AdvantageBadge({ advantage, worst }) {
-  const color = advantageColor(worst)
+// Mirrors Melee's own ProjectileBadge (MeleeMatchupView.jsx) exactly — a
+// move that detaches from the character and travels to the shield doesn't
+// have a meaningful +/- on-shield frame advantage (the attacker isn't
+// standing there when it lands), so it's never given a sign or compared
+// against the defender's OOS options; the raw Shieldstun value(s) are
+// shown instead. See analysisSsbu.js's analyzeMatchup for how this row
+// gets built (always 0 punishes, by design, not because it's genuinely
+// unpunishable).
+const PROJECTILE_COLOR = '#7B68EE'
+const PROJ_TOOLTIP = "This hitbox is flagged as a projectile by the game and wiki, though it may not behave like a traditional projectile. Distance greatly impacts safety and follow-up potential, so we show raw shield stun instead of a frame advantage."
+
+// Formats a { min, max } Shieldstun range the same way formatAdvantage
+// does, but without the +/- sign (stun is always a plain frame count).
+function formatStun({ min, max }) {
+  return min === max ? String(max) : `${min}/${max}`
+}
+
+// Used in the breakdown table's "On Shield" column, replacing
+// AdvantageBadge entirely for projectile rows.
+function ProjectileStunBadge({ stun }) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <span style={{ position: 'relative', display: 'inline-flex' }}>
+      <span
+        onMouseEnter={() => setVisible(true)}
+        onMouseLeave={() => setVisible(false)}
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: '4px',
+          padding: '2px 8px', borderRadius: '4px',
+          background: PROJECTILE_COLOR + '22', color: PROJECTILE_COLOR,
+          border: `1px solid ${PROJECTILE_COLOR}44`,
+          fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap', cursor: 'help',
+        }}
+      >
+        <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>PROJ</span>
+        {formatStun(stun)}
+      </span>
+      {visible && (
+        <span style={{
+          position: 'absolute', top: 'calc(100% + 6px)', left: '50%', transform: 'translateX(-50%)',
+          background: 'var(--bg)', color: 'var(--text)', border: `1px solid ${PROJECTILE_COLOR}66`,
+          borderRadius: '6px', padding: '8px 10px', fontSize: '0.7rem', lineHeight: 1.45,
+          width: '240px', whiteSpace: 'normal', zIndex: 1000, pointerEvents: 'none',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+        }}>
+          {PROJ_TOOLTIP}
+        </span>
+      )}
+    </span>
+  )
+}
+
+// Mirrors Rivals' own StunBadge (MatchupView.jsx) — for a non-projectile
+// move whose Advantage cell wasn't a confidently-parseable single number
+// (a range, a "shieldbreak"/"N/A" sentinel, a multi-line or character-
+// state-variant cell), same treatment as Rivals gives moves like
+// Zetterburn's Shine: rather than drop the move from the table entirely,
+// show its raw Shieldstun instead — a different color from the projectile
+// badge (orange, matching Rivals' STUN_COLOR) since the reason is
+// different (unreliable source data, not a detached hitbox).
+const STUN_COLOR = '#E69F00'
+const STUN_TOOLTIP = "This move has special properties (e.g. active for many frames while falling, can be jump-cancelled, hits during landing, or has a unique hitbox) that make a fixed shield safety value unreliable. We show raw shield stun so you can assess the situation yourself."
+
+function StunBadge({ stun }) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <span style={{ position: 'relative', display: 'inline-flex' }}>
+      <span
+        onMouseEnter={() => setVisible(true)}
+        onMouseLeave={() => setVisible(false)}
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: '4px',
+          padding: '2px 8px', borderRadius: '4px',
+          background: STUN_COLOR + '22', color: STUN_COLOR,
+          border: `1px solid ${STUN_COLOR}44`,
+          fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap', cursor: 'help',
+        }}
+      >
+        <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>STUN</span>
+        {formatStun(stun)}
+      </span>
+      {visible && (
+        <span style={{
+          position: 'absolute', top: 'calc(100% + 6px)', left: '50%', transform: 'translateX(-50%)',
+          background: 'var(--bg)', color: 'var(--text)', border: `1px solid ${STUN_COLOR}66`,
+          borderRadius: '6px', padding: '8px 10px', fontSize: '0.7rem', lineHeight: 1.45,
+          width: '240px', whiteSpace: 'normal', zIndex: 1000, pointerEvents: 'none',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+        }}>
+          {STUN_TOOLTIP}
+        </span>
+      )}
+    </span>
+  )
+}
+
+// Small inline tag used where there's no on-shield number being shown at
+// all (e.g. the Fastest OOS Options list, which only ever shows startup
+// frames) — just a heads-up, not a value replacement like ProjectileStunBadge.
+function ProjectileTag() {
+  const [visible, setVisible] = useState(false)
+  return (
+    <span style={{ position: 'relative', display: 'inline-flex' }}>
+      <span
+        onMouseEnter={() => setVisible(true)}
+        onMouseLeave={() => setVisible(false)}
+        style={{
+          display: 'inline-flex', alignItems: 'center',
+          padding: '1px 6px', borderRadius: '4px', marginLeft: '6px',
+          background: PROJECTILE_COLOR + '22', color: PROJECTILE_COLOR,
+          border: `1px solid ${PROJECTILE_COLOR}44`,
+          fontSize: '0.65rem', fontWeight: 700, whiteSpace: 'nowrap', cursor: 'help',
+        }}
+      >Projectile</span>
+      {visible && (
+        <span style={{
+          position: 'absolute', left: 0, top: 'calc(100% + 6px)',
+          background: 'var(--bg)', border: '1px solid var(--border)',
+          borderRadius: '6px', padding: '6px 10px',
+          fontSize: '0.72rem', color: 'var(--muted)', lineHeight: 1.5,
+          width: '240px', zIndex: 100, pointerEvents: 'none',
+        }}>
+          {PROJ_TOOLTIP}
+        </span>
+      )}
+    </span>
+  )
+}
+
+function AdvantageBadge({ advantage }) {
+  const color = advantageColor(advantage.min)
   return (
     <span style={{
       display: 'inline-block', padding: '2px 8px', borderRadius: '4px',
@@ -193,6 +426,7 @@ function OOSList({ charData, accent }) {
           <div style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             <span style={{ fontWeight: 600 }}>{o.move}</span>
             <span style={{ color: 'var(--muted)', fontSize: '0.72rem', marginLeft: '6px' }}>{o.category}</span>
+            {o.isProjectile && <ProjectileTag />}
           </div>
           <span style={{
             display: 'inline-block', padding: '2px 8px', borderRadius: '4px',
@@ -207,7 +441,7 @@ function OOSList({ charData, accent }) {
 
 function SafestOptionsList({ charData, defenderOOSOptions }) {
   const options = useMemo(
-    () => getSafestOptions(charData, defenderOOSOptions).filter(o => o.worstAdvantage > 0 || (o.punishCount ?? 0) === 0),
+    () => getSafestOptions(charData, defenderOOSOptions).filter(o => o.advantage.min > 0 || (o.punishCount ?? 0) === 0),
     [charData, defenderOOSOptions]
   )
   if (!options.length) return <EmptyNote>No safe moves found.</EmptyNote>
@@ -217,9 +451,9 @@ function SafestOptionsList({ charData, defenderOOSOptions }) {
         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', padding: '10px 16px', borderBottom: '1px solid var(--border)' }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <span style={{ fontWeight: 600 }}>{o.move}</span>
-            {o.hitboxLabels && <span style={{ color: 'var(--muted)', marginLeft: '6px', fontSize: '0.75rem' }}>[{o.hitboxLabels.join('/')}]</span>}
+            {o.hitbox && <span className="hitbox-label" style={{ color: 'var(--muted)', marginLeft: '6px', fontSize: '0.75rem' }}>[{o.hitbox}]</span>}
           </div>
-          <AdvantageBadge advantage={o.advantage} worst={o.worstAdvantage} />
+          <AdvantageBadge advantage={o.advantage} />
         </div>
       ))}
     </div>
@@ -230,20 +464,24 @@ function MoveRow({ row, oosFilter, simplified }) {
   const punishes = (oosFilter && oosFilter.size > 0)
     ? row.punishes.filter(p => oosFilter.has(p.move))
     : row.punishes
-  const statusColor = advantageColor(row.worstAdvantage)
+  const statusColor = row.isStun ? SAFE_COLOR : advantageColor(row.advantage.min)
   return (
     <div className={`move-row${simplified ? ' simplified' : ''}`}>
       <div>
         <span style={{ fontWeight: 600, color: statusColor }}>{row.move}</span>
-        {row.hitboxLabels && (
+        {row.hitbox && (
           <span className="hitbox-label" style={{ color: 'var(--muted)', marginLeft: '6px', fontSize: '0.75rem' }}>
-            [{row.hitboxLabels.join('/')}]
+            [{row.hitbox}]
           </span>
         )}
       </div>
       {!simplified && (
         <div className="move-row-badges" style={{ textAlign: 'center' }}>
-          <AdvantageBadge advantage={row.advantage} worst={row.worstAdvantage} />
+          {row.isProjectile
+            ? <ProjectileStunBadge stun={row.advantage} />
+            : row.isStun
+              ? <StunBadge stun={row.advantage} />
+              : <AdvantageBadge advantage={row.advantage} />}
         </div>
       )}
       <div>
@@ -268,7 +506,7 @@ function MoveRow({ row, oosFilter, simplified }) {
 
 function CategoryAccordion({ category, rows, oosFilter, simplified }) {
   const [open, setOpen] = useState(true)
-  const sorted = useMemo(() => [...rows].sort((a, b) => b.worstAdvantage - a.worstAdvantage), [rows])
+  const sorted = useMemo(() => [...rows].sort((a, b) => b.advantage.min - a.advantage.min), [rows])
   const safe = rows.filter(r => r.isSafe).length
   const risky = rows.filter(r => r.isRisky).length
   const punishable = rows.filter(r => r.isPunishable).length
@@ -309,46 +547,338 @@ function CategoryAccordion({ category, rows, oosFilter, simplified }) {
   )
 }
 
-function BreakdownTable({ matchup, simplified }) {
-  const byCategory = CATEGORY_ORDER
-    .map(category => ({ category, rows: matchup.breakdown.filter(r => r.category === category) }))
+function BreakdownTable({ matchup, categoryFilter, oosFilter, simplified }) {
+  const visibleCategories = (categoryFilter && categoryFilter !== 'All') ? [categoryFilter] : CATEGORY_ORDER
+  const byCategory = visibleCategories
+    .map(category => {
+      let rows = matchup.breakdown.filter(r => r.category === category)
+      if (oosFilter && oosFilter.size > 0) {
+        rows = rows.filter(r => Array.isArray(r.punishes) && r.punishes.some(p => oosFilter.has(p.move)))
+      }
+      return { category, rows }
+    })
     .filter(g => g.rows.length > 0)
 
   if (!byCategory.length) {
-    return <EmptyNote>No move data.</EmptyNote>
+    return <EmptyNote>{categoryFilter !== 'All' || (oosFilter && oosFilter.size > 0) ? 'No moves match the current filters.' : 'No move data.'}</EmptyNote>
   }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      {byCategory.map(g => <CategoryAccordion key={g.category} category={g.category} rows={g.rows} simplified={simplified} />)}
+      {byCategory.map(g => <CategoryAccordion key={g.category} category={g.category} rows={g.rows} oosFilter={oosFilter} simplified={simplified} />)}
     </div>
   )
 }
 
-function AttackingView({ attackerData, defenderData, attackerName, attackerColor }) {
-  const [simplified, setSimplified] = useState(false)
+// Mirrors Melee's own FilterModal exactly (MeleeMatchupView.jsx), itself
+// mirroring Rivals' MatchupView.jsx — lets the user narrow the breakdown
+// table to one attack category and/or a chosen subset of the defender's
+// OOS options.
+function FilterModal({
+  attackerName, attackerColor,
+  defenderName, defenderColor,
+  categoryTabs, categoryFilter, setCategoryFilter,
+  defenderOOS, oosFilter, setOosFilter, relevantOOSMoves,
+  onClose,
+}) {
+  const [tab, setTab] = useState('attacks')
+  const modalRef = useRef(null)
+
+  useEffect(() => {
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = '' }
+  }, [])
+
+  useEffect(() => {
+    function handleClick(e) {
+      if (modalRef.current && !modalRef.current.contains(e.target)) onClose()
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [onClose])
+
+  function toggleOOS(moveName) {
+    setOosFilter(prev => {
+      const next = new Set(prev)
+      if (next.has(moveName)) next.delete(moveName)
+      else next.add(moveName)
+      return next
+    })
+  }
+
+  const grouped = useMemo(() => {
+    const map = {}
+    OOS_FILTER_GROUPS.forEach(g => { map[g] = [] })
+    defenderOOS.forEach(opt => {
+      const cat = opt.category
+      if (map[cat]) map[cat].push(opt)
+      else map['Misc'].push(opt)
+    })
+    return map
+  }, [defenderOOS])
+
+  const atkActive = categoryFilter !== 'All'
+  const oosActive = oosFilter.size
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+      <div ref={modalRef} style={{ background: 'var(--surface)', borderRadius: '12px', width: '100%', maxWidth: '480px', maxHeight: '80vh', display: 'flex', flexDirection: 'column', border: '1px solid var(--border)' }}>
+
+        {/* Modal header */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
+          <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)' }}>Filters</span>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--muted)', fontSize: '1.1rem', cursor: 'pointer', lineHeight: 1 }}>✕</button>
+        </div>
+
+        {/* Inner tabs */}
+        <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
+          {[
+            { id: 'attacks', label: `${attackerName}'s Attacks`, color: attackerColor, badge: atkActive ? 1 : 0 },
+            { id: 'punish', label: `${defenderName}'s Punish Options`, color: defenderColor, badge: oosActive },
+          ].map(t => {
+            const isActive = tab === t.id
+            return (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                style={{
+                  flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                  padding: '10px 16px', background: 'none', border: 'none',
+                  borderBottom: `2px solid ${isActive ? t.color : 'transparent'}`,
+                  color: isActive ? t.color : 'var(--muted)',
+                  fontWeight: isActive ? 700 : 400, fontSize: '0.78rem',
+                  cursor: 'pointer', transition: 'all 0.15s',
+                }}
+              >
+                {t.label}
+                {t.badge > 0 && (
+                  <span style={{ background: t.color, color: '#0e0e12', borderRadius: '10px', padding: '1px 7px', fontSize: '0.65rem', fontWeight: 700 }}>
+                    {t.badge}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Tab content */}
+        <div className="filter-modal-content" style={{ flex: 1, overflowY: 'auto', padding: '8px 0' }}>
+          {tab === 'attacks' && (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {categoryTabs.map(c => {
+                const isActive = categoryFilter === c
+                return (
+                  <button
+                    key={c}
+                    onClick={() => setCategoryFilter(c)}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: '12px',
+                      padding: '12px 20px', background: 'none', border: 'none',
+                      borderLeft: `3px solid ${isActive ? attackerColor : 'transparent'}`,
+                      borderBottom: '1px solid var(--border)',
+                      cursor: 'pointer', textAlign: 'left', width: '100%',
+                      transition: 'background 0.1s',
+                    }}
+                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'none'}
+                  >
+                    <span style={{
+                      width: '16px', height: '16px', borderRadius: '50%', flexShrink: 0,
+                      border: `2px solid ${isActive ? attackerColor : 'var(--muted)'}`,
+                      background: isActive ? attackerColor : 'transparent',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    }}>
+                      {isActive && <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#0e0e12' }} />}
+                    </span>
+                    <span style={{ fontSize: '0.88rem', color: isActive ? attackerColor : 'var(--text)', fontWeight: isActive ? 700 : 400 }}>
+                      {c}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          {tab === 'punish' && (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {oosActive > 0 && (
+                <button onClick={() => setOosFilter(new Set())} style={{ alignSelf: 'flex-start', margin: '8px 20px', fontSize: '0.72rem', color: 'var(--muted)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
+                  Clear all ({oosActive})
+                </button>
+              )}
+              {OOS_FILTER_GROUPS.map(g => {
+                const opts = (grouped[g] || []).filter(o => !relevantOOSMoves || relevantOOSMoves.has(o.move))
+                if (!opts.length) return null
+                return (
+                  <div key={g}>
+                    <div style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.09em', color: 'var(--muted)', padding: '10px 20px 4px' }}>{g}</div>
+                    {opts.map(opt => {
+                      const active = oosFilter.has(opt.move)
+                      return (
+                        <button
+                          key={opt.move}
+                          onClick={() => toggleOOS(opt.move)}
+                          style={{
+                            display: 'flex', alignItems: 'center', gap: '12px',
+                            padding: '11px 20px', background: 'none', border: 'none',
+                            borderLeft: `3px solid ${active ? defenderColor : 'transparent'}`,
+                            borderBottom: '1px solid var(--border)',
+                            cursor: 'pointer', width: '100%', textAlign: 'left',
+                            transition: 'background 0.1s',
+                          }}
+                          onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
+                          onMouseLeave={e => e.currentTarget.style.background = 'none'}
+                        >
+                          <span style={{
+                            width: '16px', height: '16px', borderRadius: '4px', flexShrink: 0,
+                            border: `2px solid ${active ? defenderColor : 'var(--muted)'}`,
+                            background: active ? defenderColor : 'transparent',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          }}>
+                            {active && <span style={{ fontSize: '0.7rem', color: '#0e0e12', fontWeight: 900, lineHeight: 1 }}>✓</span>}
+                          </span>
+                          <span style={{ flex: 1, fontSize: '0.88rem', color: active ? defenderColor : 'var(--text)', fontWeight: active ? 600 : 400 }}>{opt.move}</span>
+                          <span style={{ fontSize: '0.78rem', color: 'var(--muted)', fontWeight: 600 }}>{opt.oosStartup}f</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Apply button */}
+        <div style={{ padding: '12px 20px 16px', borderTop: '1px solid var(--border)', flexShrink: 0 }}>
+          <button
+            onClick={onClose}
+            style={{ width: '100%', padding: '11px', borderRadius: '8px', background: tab === 'punish' ? defenderColor : attackerColor, border: 'none', color: '#0e0e12', fontSize: '0.88rem', fontWeight: 700, cursor: 'pointer', letterSpacing: '0.04em' }}
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Owns the category/OOS filter state for one attacking direction (mirrors
+// Melee's own AttackingView, itself mirroring Rivals' BreakdownSection).
+// SSBU doesn't have On Hit or Powershield analysis yet, so — unlike Melee's
+// equivalent — there's no sub-tab row above the toolbar, just the view-mode
+// toggle and the Filters button.
+function AttackingView({
+  attackerData, defenderData, attackerName, attackerColor, defenderName, defenderColor,
+  myForms, oppForms, myFormId, oppFormId, setMyFormId, setOppFormId, myBaseChar, oppBaseChar,
+}) {
+  const [categoryFilter, setCategoryFilter] = useState('All')
+  const [oosFilter, setOosFilter] = useState(new Set())
+  const [filterModalOpen, setFilterModalOpen] = useState(false)
+  const [viewMode, setViewMode] = useState('expanded')
+  const simplified = viewMode === 'simplified'
+
+  const defenderOOS = useMemo(() => getOOSOptions(defenderData), [defenderData])
   const matchup = useMemo(() => analyzeMatchup(attackerData, defenderData), [attackerData, defenderData])
+
+  const categoryTabs = ['All', ...CATEGORY_ORDER]
+
+  // OOS moves that actually appear as punishes in the selected category's rows
+  const relevantOOSMoves = useMemo(() => {
+    const rows = categoryFilter === 'All'
+      ? matchup.breakdown
+      : matchup.breakdown.filter(r => r.category === categoryFilter)
+    const moves = new Set()
+    rows.forEach(r => (r.punishes || []).forEach(p => moves.add(p.move)))
+    return moves
+  }, [matchup, categoryFilter])
+
+  const atkActive = categoryFilter !== 'All' ? 1 : 0
+  const oosActive = oosFilter.size
+  const anyActive = atkActive > 0 || oosActive > 0
 
   return (
     <div>
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        marginBottom: '16px', padding: '10px 16px',
-        background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)',
-      }}>
-        <span style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>
-          <span style={{ color: attackerColor, fontWeight: 700 }}>{attackerName}</span> attacking, on shield
-        </span>
-        <button
-          onClick={() => setSimplified(s => !s)}
-          style={{
-            background: 'none', border: '1px solid var(--border)', color: 'var(--text)',
-            borderRadius: '6px', height: '28px', padding: '0 12px', cursor: 'pointer',
-            fontSize: '0.72rem', fontWeight: 600,
-          }}
-        >{simplified ? 'Show On Shield column' : 'Simplify'}</button>
+      <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden', marginBottom: '16px', background: 'var(--surface)' }}>
+        <div className="toolbar-row" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', padding: '10px 16px' }}>
+          <SegmentedToggle
+            activeColor={attackerColor}
+            value={viewMode}
+            onChange={setViewMode}
+            options={[
+              { value: 'simplified', icon: <SimplifiedIcon />, title: 'Simplified — Move and Punish Options only' },
+              { value: 'expanded', icon: <ExpandedIcon />, title: 'Expanded — all columns' },
+            ]}
+          />
+
+          <ToolbarDivider />
+
+          <button
+            onClick={() => setFilterModalOpen(true)}
+            className="toolbar-filters-btn"
+            style={{
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+              height: TOOLBAR_H, padding: '0 16px', borderRadius: 'var(--radius)',
+              border: `1px solid ${anyActive ? 'var(--text)' : 'var(--border)'}`,
+              background: anyActive ? attackerColor + '18' : 'var(--surface)',
+              color: 'var(--text)',
+              fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer',
+              letterSpacing: '0.02em',
+            }}
+          >
+            <span>⚙ Filters</span>
+            {atkActive > 0 && (
+              <span style={{
+                width: '18px', height: '18px', borderRadius: '50%',
+                background: attackerColor, color: '#0e0e12',
+                fontSize: '0.65rem', fontWeight: 800,
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                {atkActive}
+              </span>
+            )}
+            {oosActive > 0 && (
+              <span style={{
+                width: '18px', height: '18px', borderRadius: '50%',
+                background: defenderColor, color: '#0e0e12',
+                fontSize: '0.65rem', fontWeight: 800,
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                {oosActive}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Form toggle(s) — own line(s), shown for either side that has an
+            alternate form (currently just Joker). Shown regardless of which
+            side is attacking in this view: a defender's form can change
+            their own OOS options and shield/tumble numbers just as much as
+            an attacker's form changes their own move data. */}
+        {(myForms || oppForms) && (
+          <div style={{ padding: '10px 16px', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {myForms && (
+              <FormToggle forms={myForms} value={myFormId} onChange={setMyFormId} accent="var(--accent)" baseChar={myBaseChar} />
+            )}
+            {oppForms && (
+              <FormToggle forms={oppForms} value={oppFormId} onChange={setOppFormId} accent="var(--accent2)" baseChar={oppBaseChar} />
+            )}
+          </div>
+        )}
       </div>
-      <BreakdownTable matchup={matchup} simplified={simplified} />
+
+      {filterModalOpen && (
+        <FilterModal
+          attackerName={attackerName} attackerColor={attackerColor}
+          defenderName={defenderName} defenderColor={defenderColor}
+          categoryTabs={categoryTabs} categoryFilter={categoryFilter}
+          setCategoryFilter={v => { setCategoryFilter(v); setOosFilter(new Set()) }}
+          defenderOOS={defenderOOS} oosFilter={oosFilter} setOosFilter={setOosFilter}
+          relevantOOSMoves={relevantOOSMoves}
+          onClose={() => setFilterModalOpen(false)}
+        />
+      )}
+
+      <BreakdownTable matchup={matchup} categoryFilter={categoryFilter} oosFilter={oosFilter} simplified={simplified} />
     </div>
   )
 }
@@ -356,8 +886,20 @@ function AttackingView({ attackerData, defenderData, attackerName, attackerColor
 export default function SsbuMatchupView({ myChar, oppChar, onBack }) {
   const [helpOpen, setHelpOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('overview')
-  const { data: myData, loading: myLoading } = useCharacterData(myChar, 'ssbu')
-  const { data: oppData, loading: oppLoading } = useCharacterData(oppChar, 'ssbu')
+
+  // Form toggle (currently just Joker/Arsene Joker) — myChar/oppChar
+  // themselves never change, so routing/icons stay pinned to the base
+  // roster character; only the *effective* name used for data-fetching and
+  // analysis/display swaps between forms.
+  const [myFormId, setMyFormId] = useState('normal')
+  const [oppFormId, setOppFormId] = useState('normal')
+  const myForms = CHARACTER_FORMS[myChar] || null
+  const oppForms = CHARACTER_FORMS[oppChar] || null
+  const myCharEffective = myForms ? myForms.find(f => f.id === myFormId).charName : myChar
+  const oppCharEffective = oppForms ? oppForms.find(f => f.id === oppFormId).charName : oppChar
+
+  const { data: myData, loading: myLoading } = useCharacterData(myCharEffective, 'ssbu')
+  const { data: oppData, loading: oppLoading } = useCharacterData(oppCharEffective, 'ssbu')
 
   const loading = myLoading || oppLoading
 
@@ -375,8 +917,8 @@ export default function SsbuMatchupView({ myChar, oppChar, onBack }) {
 
   const tabs = [
     { id: 'overview', label: 'Matchup Overview' },
-    { id: 'me', label: `${myChar} Attacking`, icon: `${import.meta.env.BASE_URL}icons/ssbu/${mySlug}.png`, color: 'var(--accent)' },
-    { id: 'opp', label: `${oppChar} Attacking`, icon: `${import.meta.env.BASE_URL}icons/ssbu/${oppSlug}.png`, color: 'var(--accent2)' },
+    { id: 'me', label: `${myCharEffective} Attacking`, icon: `${import.meta.env.BASE_URL}icons/ssbu/${mySlug}.png`, color: 'var(--accent)' },
+    { id: 'opp', label: `${oppCharEffective} Attacking`, icon: `${import.meta.env.BASE_URL}icons/ssbu/${oppSlug}.png`, color: 'var(--accent2)' },
   ]
 
   return (
@@ -391,9 +933,9 @@ export default function SsbuMatchupView({ myChar, oppChar, onBack }) {
         }}>←</button>
         <div style={{ minWidth: 0, flex: 1 }}>
           <h1 style={{ fontSize: 'clamp(0.72rem, 3.8vw, 1.1rem)', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            <span style={{ color: 'var(--accent)' }}>{myChar}</span>
+            <span style={{ color: 'var(--accent)' }}>{myCharEffective}</span>
             <span style={{ color: 'var(--muted)', margin: '0 8px' }}>vs</span>
-            <span style={{ color: 'var(--accent2)' }}>{oppChar}</span>
+            <span style={{ color: 'var(--accent2)' }}>{oppCharEffective}</span>
           </h1>
           <p style={{ color: 'var(--muted)', fontSize: '0.72rem', marginTop: '2px', lineHeight: 1.6 }}>
             Shield safety &amp; punish analysis
@@ -449,53 +991,77 @@ export default function SsbuMatchupView({ myChar, oppChar, onBack }) {
         })}
       </nav>
 
-      <main className="page-main" style={{ padding: '16px' }}>
+      <main className="page-main">
         {activeTab === 'overview' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', maxWidth: '900px', margin: '0 auto' }}>
-            <CharColumnHeader name={myChar} accent="var(--accent)" />
-            <CharColumnHeader name={oppChar} accent="var(--accent2)" />
+          <div className="top-panels-grid">
+            <div className="char-col-header-my">
+              <CharColumnHeader name={myCharEffective} iconName={myChar} accent="var(--accent)" />
+              {myForms && <FormToggle forms={myForms} value={myFormId} onChange={setMyFormId} accent="var(--accent)" baseChar={myChar} style={{ marginTop: '2px', marginLeft: '4px' }} />}
+            </div>
+            <div className="char-col-header-opp">
+              <CharColumnHeader name={oppCharEffective} iconName={oppChar} accent="var(--accent2)" />
+              {oppForms && <FormToggle forms={oppForms} value={oppFormId} onChange={setOppFormId} accent="var(--accent2)" baseChar={oppChar} style={{ marginTop: '2px', marginLeft: '4px' }} />}
+            </div>
 
-            <Section
-              title="Safest Options"
-              accent="var(--accent)"
-              tooltip="Moves with the fewest OOS punish options available to the opponent in this matchup. Positive = attacker acts first. Negative = defender acts first."
-            >
-              {myData && oppData ? <SafestOptionsList charData={myData} defenderOOSOptions={oppOOS} /> : <EmptyNote>No data.</EmptyNote>}
-            </Section>
-            <Section
-              title="Safest Options"
-              accent="var(--accent2)"
-              tooltip="Moves with the fewest OOS punish options available to the opponent in this matchup. Positive = attacker acts first. Negative = defender acts first."
-            >
-              {myData && oppData ? <SafestOptionsList charData={oppData} defenderOOSOptions={myOOS} /> : <EmptyNote>No data.</EmptyNote>}
-            </Section>
+            <div className="char-panel-safe-my">
+              <Section
+                title="Safest Options"
+                accent="var(--accent)"
+                tooltip="Moves with the fewest OOS punish options available to the opponent in this matchup. Positive = attacker acts first. Negative = defender acts first."
+              >
+                {myData && oppData ? <SafestOptionsList charData={myData} defenderOOSOptions={oppOOS} /> : <EmptyNote>No data.</EmptyNote>}
+              </Section>
+            </div>
+            <div className="char-panel-safe-opp">
+              <Section
+                title="Safest Options"
+                accent="var(--accent2)"
+                tooltip="Moves with the fewest OOS punish options available to the opponent in this matchup. Positive = attacker acts first. Negative = defender acts first."
+              >
+                {myData && oppData ? <SafestOptionsList charData={oppData} defenderOOSOptions={myOOS} /> : <EmptyNote>No data.</EmptyNote>}
+              </Section>
+            </div>
 
-            <Section
-              title="Fastest OOS Options"
-              accent="var(--accent)"
-              tooltip="Options available out of shield, sorted by total frames from shield drop to the move hitting. Default shield-drop delay is 11f; Up Special and Up Smash skip it entirely; aerials cost 3f (jump first); grab costs 4f (its own shorter shieldgrab window)."
-            >
-              {myData ? <OOSList charData={myData} accent="var(--accent)" /> : <EmptyNote>No data.</EmptyNote>}
-            </Section>
-            <Section
-              title="Fastest OOS Options"
-              accent="var(--accent2)"
-              tooltip="Options available out of shield, sorted by total frames from shield drop to the move hitting. Default shield-drop delay is 11f; Up Special and Up Smash skip it entirely; aerials cost 3f (jump first); grab costs 4f (its own shorter shieldgrab window)."
-            >
-              {oppData ? <OOSList charData={oppData} accent="var(--accent2)" /> : <EmptyNote>No data.</EmptyNote>}
-            </Section>
+            <div className="char-panel-oos-my">
+              <Section
+                title="Fastest OOS Options"
+                accent="var(--accent)"
+                tooltip="Options available out of shield, sorted by total frames from shield drop to the move hitting. Default shield-drop delay is 11f; Up Special and Up Smash skip it entirely; aerials cost 3f (jump first); grab costs 4f (its own shorter shieldgrab window)."
+              >
+                {myData ? <OOSList charData={myData} accent="var(--accent)" /> : <EmptyNote>No data.</EmptyNote>}
+              </Section>
+            </div>
+            <div className="char-panel-oos-opp">
+              <Section
+                title="Fastest OOS Options"
+                accent="var(--accent2)"
+                tooltip="Options available out of shield, sorted by total frames from shield drop to the move hitting. Default shield-drop delay is 11f; Up Special and Up Smash skip it entirely; aerials cost 3f (jump first); grab costs 4f (its own shorter shieldgrab window)."
+              >
+                {oppData ? <OOSList charData={oppData} accent="var(--accent2)" /> : <EmptyNote>No data.</EmptyNote>}
+              </Section>
+            </div>
           </div>
         )}
 
         {activeTab === 'me' && myData && oppData && (
-          <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-            <AttackingView attackerData={myData} defenderData={oppData} attackerName={myChar} attackerColor="var(--accent)" />
-          </div>
+          <AttackingView
+            attackerData={myData} defenderData={oppData}
+            attackerName={myCharEffective} attackerColor="var(--accent)"
+            defenderName={oppCharEffective} defenderColor="var(--accent2)"
+            myForms={myForms} oppForms={oppForms} myFormId={myFormId} oppFormId={oppFormId}
+            setMyFormId={setMyFormId} setOppFormId={setOppFormId}
+            myBaseChar={myChar} oppBaseChar={oppChar}
+          />
         )}
         {activeTab === 'opp' && myData && oppData && (
-          <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-            <AttackingView attackerData={oppData} defenderData={myData} attackerName={oppChar} attackerColor="var(--accent2)" />
-          </div>
+          <AttackingView
+            attackerData={oppData} defenderData={myData}
+            attackerName={oppCharEffective} attackerColor="var(--accent2)"
+            defenderName={myCharEffective} defenderColor="var(--accent)"
+            myForms={myForms} oppForms={oppForms} myFormId={myFormId} oppFormId={oppFormId}
+            setMyFormId={setMyFormId} setOppFormId={setOppFormId}
+            myBaseChar={myChar} oppBaseChar={oppChar}
+          />
         )}
       </main>
     </div>
