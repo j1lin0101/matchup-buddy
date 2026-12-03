@@ -1,7 +1,7 @@
 {
   "character": "Wrastor",
   "slug": "Wrastor",
-  "scrapedAt": "2026-12-02T08:21:52.070Z",
+  "scrapedAt": "2026-12-03T05:53:40.790Z",
   "moves": [
     {
       "move": "Jab",
@@ -870,6 +870,77 @@
           "autoFloorhuggable": false,
           "bkb": 6,
           "kbs": 0.6,
+          "hitstunMultiplier": 1,
+          "damage": 11,
+          "endlag": null
+        },
+        {
+          "hitbox": "Stomp Ground",
+          "shieldSafety": {
+            "min": -10,
+            "max": -10
+          },
+          "shieldRaw": "-10",
+          "tumblePercent": {
+            "min": 2,
+            "max": 5,
+            "aerial": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "tumbleRaw": "2 - 5%",
+          "perCharacterTumble": {
+            "ZETTERBURN": 4,
+            "WRASTOR": 2,
+            "RANNO": 4,
+            "ORCANE": 4,
+            "MAYPUL": 3,
+            "LOXODONT": 5,
+            "KRAGG": 5,
+            "FLEET": 3,
+            "CLAIREN": 4,
+            "FORSBURN": 4,
+            "ETALUS": 5,
+            "OLYMPIA": 3,
+            "ABSA": 3,
+            "GALVAN": 5,
+            "LA REINA": 5,
+            "SLADE": 4,
+            "GOUIE": 2,
+            "BIG GOUIE": 5,
+            "BURNETTE": 4
+          },
+          "perCharacterTumbleAerial": {
+            "ZETTERBURN": 0,
+            "WRASTOR": 0,
+            "RANNO": 0,
+            "ORCANE": 0,
+            "MAYPUL": 0,
+            "LOXODONT": 0,
+            "KRAGG": 0,
+            "FLEET": 0,
+            "CLAIREN": 0,
+            "FORSBURN": 0,
+            "ETALUS": 0,
+            "OLYMPIA": 0,
+            "ABSA": 0,
+            "GALVAN": 0,
+            "LA REINA": 0,
+            "SLADE": 0,
+            "GOUIE": 0,
+            "BIG GOUIE": 0,
+            "BURNETTE": 0
+          },
+          "knockbackAngle": 270,
+          "knockbackAngleMode": "SpecifiedAngle",
+          "forceTumble": false,
+          "forceFlinch": false,
+          "asdiMultiplier": -1,
+          "sdiMultiplier": 1,
+          "autoFloorhuggable": false,
+          "bkb": 6,
+          "kbs": 0.7,
           "hitstunMultiplier": 1,
           "damage": 11,
           "endlag": null

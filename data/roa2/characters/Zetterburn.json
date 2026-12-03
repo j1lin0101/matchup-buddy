@@ -1,7 +1,7 @@
 {
   "character": "Zetterburn",
   "slug": "Zetterburn",
-  "scrapedAt": "2026-12-02T08:21:48.573Z",
+  "scrapedAt": "2026-12-03T05:53:37.501Z",
   "moves": [
     {
       "move": "Jab",
@@ -1380,7 +1380,7 @@
             "BURNETTE": 14
           },
           "perCharacterTumbleAerial": {},
-          "knockbackAngle": 90,
+          "knockbackAngle": 80,
           "knockbackAngleMode": "SpecifiedAngle",
           "forceTumble": false,
           "forceFlinch": false,
@@ -1565,7 +1565,78 @@
           "endlag": 24
         },
         {
-          "hitbox": "Bottom",
+          "hitbox": "Bottom (Airborne)",
+          "shieldSafety": {
+            "min": -4,
+            "max": -4
+          },
+          "shieldRaw": "-4",
+          "tumblePercent": {
+            "min": 17,
+            "max": 23,
+            "aerial": {
+              "min": 10,
+              "max": 14
+            }
+          },
+          "tumbleRaw": "17 - 23%",
+          "perCharacterTumble": {
+            "ZETTERBURN": 21,
+            "WRASTOR": 17,
+            "RANNO": 20,
+            "ORCANE": 21,
+            "MAYPUL": 19,
+            "LOXODONT": 23,
+            "KRAGG": 23,
+            "FLEET": 19,
+            "CLAIREN": 20,
+            "FORSBURN": 21,
+            "ETALUS": 23,
+            "OLYMPIA": 18,
+            "ABSA": 19,
+            "GALVAN": 22,
+            "LA REINA": 22,
+            "SLADE": 21,
+            "GOUIE": 17,
+            "BIG GOUIE": 23,
+            "BURNETTE": 21
+          },
+          "perCharacterTumbleAerial": {
+            "ZETTERBURN": 13,
+            "WRASTOR": 10,
+            "RANNO": 12,
+            "ORCANE": 13,
+            "MAYPUL": 11,
+            "LOXODONT": 14,
+            "KRAGG": 14,
+            "FLEET": 12,
+            "CLAIREN": 12,
+            "FORSBURN": 13,
+            "ETALUS": 14,
+            "OLYMPIA": 11,
+            "ABSA": 11,
+            "GALVAN": 14,
+            "LA REINA": 13,
+            "SLADE": 13,
+            "GOUIE": 10,
+            "BIG GOUIE": 14,
+            "BURNETTE": 12
+          },
+          "knockbackAngle": 270,
+          "knockbackAngleMode": "SpecifiedAngle",
+          "forceTumble": false,
+          "forceFlinch": false,
+          "asdiMultiplier": -1,
+          "sdiMultiplier": 1,
+          "autoFloorhuggable": false,
+          "bkb": 5,
+          "kbs": 0.55,
+          "hitstunMultiplier": 1,
+          "damage": 10,
+          "endlag": 24
+        },
+        {
+          "hitbox": "Bottom (Grounded)",
           "shieldSafety": {
             "min": -4,
             "max": -4

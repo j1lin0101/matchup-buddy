@@ -1,7 +1,7 @@
 {
   "character": "Galvan",
   "slug": "Galvan",
-  "scrapedAt": "2026-12-02T08:21:56.742Z",
+  "scrapedAt": "2026-12-03T05:53:45.070Z",
   "moves": [
     {
       "move": "Jab",
@@ -1536,6 +1536,77 @@
           "autoFloorhuggable": false,
           "bkb": 4,
           "kbs": 0.5,
+          "hitstunMultiplier": 1,
+          "damage": 9,
+          "endlag": 26
+        },
+        {
+          "hitbox": "Early Ground",
+          "shieldSafety": {
+            "min": -3,
+            "max": -3
+          },
+          "shieldRaw": "-3",
+          "tumblePercent": {
+            "min": 25,
+            "max": 34,
+            "aerial": {
+              "min": 24,
+              "max": 32
+            }
+          },
+          "tumbleRaw": "25 - 34%",
+          "perCharacterTumble": {
+            "ZETTERBURN": 31,
+            "WRASTOR": 26,
+            "RANNO": 30,
+            "ORCANE": 31,
+            "MAYPUL": 28,
+            "LOXODONT": 34,
+            "KRAGG": 33,
+            "FLEET": 29,
+            "CLAIREN": 29,
+            "FORSBURN": 31,
+            "ETALUS": 33,
+            "OLYMPIA": 27,
+            "ABSA": 28,
+            "GALVAN": 32,
+            "LA REINA": 32,
+            "SLADE": 31,
+            "GOUIE": 25,
+            "BIG GOUIE": 33,
+            "BURNETTE": 30
+          },
+          "perCharacterTumbleAerial": {
+            "ZETTERBURN": 29,
+            "WRASTOR": 24,
+            "RANNO": 28,
+            "ORCANE": 29,
+            "MAYPUL": 26,
+            "LOXODONT": 32,
+            "KRAGG": 31,
+            "FLEET": 27,
+            "CLAIREN": 27,
+            "FORSBURN": 29,
+            "ETALUS": 31,
+            "OLYMPIA": 25,
+            "ABSA": 26,
+            "GALVAN": 30,
+            "LA REINA": 30,
+            "SLADE": 29,
+            "GOUIE": 24,
+            "BIG GOUIE": 31,
+            "BURNETTE": 28
+          },
+          "knockbackAngle": 285,
+          "knockbackAngleMode": "SpecifiedAngle",
+          "forceTumble": false,
+          "forceFlinch": false,
+          "asdiMultiplier": -1,
+          "sdiMultiplier": 1,
+          "autoFloorhuggable": false,
+          "bkb": 4,
+          "kbs": 0.625,
           "hitstunMultiplier": 1,
           "damage": 9,
           "endlag": 26

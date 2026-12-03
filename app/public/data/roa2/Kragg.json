@@ -1,7 +1,7 @@
 {
   "character": "Kragg",
   "slug": "Kragg",
-  "scrapedAt": "2026-12-02T08:21:52.691Z",
+  "scrapedAt": "2026-12-03T05:53:41.305Z",
   "moves": [
     {
       "move": "Jab",
@@ -1092,7 +1092,7 @@
       "startup": 16,
       "hitboxes": [
         {
-          "hitbox": "Dair KB",
+          "hitbox": "Airborne",
           "shieldSafety": {
             "min": -5,
             "max": -5
@@ -1158,6 +1158,77 @@
           "autoFloorhuggable": false,
           "bkb": 6,
           "kbs": 0.5,
+          "hitstunMultiplier": 1,
+          "damage": 12,
+          "endlag": 19
+        },
+        {
+          "hitbox": "Grounded",
+          "shieldSafety": {
+            "min": -5,
+            "max": -5
+          },
+          "shieldRaw": "-5",
+          "tumblePercent": {
+            "min": 3,
+            "max": 7,
+            "aerial": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "tumbleRaw": "3 - 7%",
+          "perCharacterTumble": {
+            "ZETTERBURN": 6,
+            "WRASTOR": 4,
+            "RANNO": 5,
+            "ORCANE": 6,
+            "MAYPUL": 5,
+            "LOXODONT": 7,
+            "KRAGG": 7,
+            "FLEET": 5,
+            "CLAIREN": 5,
+            "FORSBURN": 6,
+            "ETALUS": 7,
+            "OLYMPIA": 4,
+            "ABSA": 4,
+            "GALVAN": 6,
+            "LA REINA": 6,
+            "SLADE": 6,
+            "GOUIE": 3,
+            "BIG GOUIE": 7,
+            "BURNETTE": 5
+          },
+          "perCharacterTumbleAerial": {
+            "ZETTERBURN": 0,
+            "WRASTOR": 0,
+            "RANNO": 0,
+            "ORCANE": 0,
+            "MAYPUL": 0,
+            "LOXODONT": 0,
+            "KRAGG": 0,
+            "FLEET": 0,
+            "CLAIREN": 0,
+            "FORSBURN": 0,
+            "ETALUS": 0,
+            "OLYMPIA": 0,
+            "ABSA": 0,
+            "GALVAN": 0,
+            "LA REINA": 0,
+            "SLADE": 0,
+            "GOUIE": 0,
+            "BIG GOUIE": 0,
+            "BURNETTE": 0
+          },
+          "knockbackAngle": 270,
+          "knockbackAngleMode": "SpecifiedAngle",
+          "forceTumble": false,
+          "forceFlinch": false,
+          "asdiMultiplier": -1,
+          "sdiMultiplier": 1,
+          "autoFloorhuggable": false,
+          "bkb": 6,
+          "kbs": 0.6,
           "hitstunMultiplier": 1,
           "damage": 12,
           "endlag": 19

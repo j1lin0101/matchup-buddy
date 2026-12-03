@@ -1,7 +1,7 @@
 {
   "character": "Slade",
   "slug": "Slade",
-  "scrapedAt": "2026-12-02T08:21:57.452Z",
+  "scrapedAt": "2026-12-03T05:53:45.876Z",
   "moves": [
     {
       "move": "Jab",
@@ -176,6 +176,53 @@
           "kbs": 0.77,
           "hitstunMultiplier": 1,
           "damage": 9,
+          "endlag": 20
+        },
+        {
+          "hitbox": "Mid",
+          "shieldSafety": {
+            "min": -17,
+            "max": -14
+          },
+          "shieldRaw": "-17 to -14",
+          "tumblePercent": {
+            "min": 33,
+            "max": 43
+          },
+          "tumbleRaw": "33 - 43%",
+          "perCharacterTumble": {
+            "ZETTERBURN": 40,
+            "WRASTOR": 34,
+            "RANNO": 38,
+            "ORCANE": 40,
+            "MAYPUL": 36,
+            "LOXODONT": 43,
+            "KRAGG": 43,
+            "FLEET": 37,
+            "CLAIREN": 38,
+            "FORSBURN": 40,
+            "ETALUS": 42,
+            "OLYMPIA": 36,
+            "ABSA": 36,
+            "GALVAN": 42,
+            "LA REINA": 41,
+            "SLADE": 40,
+            "GOUIE": 33,
+            "BIG GOUIE": 42,
+            "BURNETTE": 39
+          },
+          "perCharacterTumbleAerial": {},
+          "knockbackAngle": 45,
+          "knockbackAngleMode": "SpecifiedAngle",
+          "forceTumble": false,
+          "forceFlinch": false,
+          "asdiMultiplier": -1,
+          "sdiMultiplier": 1,
+          "autoFloorhuggable": false,
+          "bkb": 4.2,
+          "kbs": 0.77,
+          "hitstunMultiplier": 1,
+          "damage": 8,
           "endlag": 20
         },
         {

@@ -1,7 +1,7 @@
 {
   "character": "Loxodont",
   "slug": "Loxodont",
-  "scrapedAt": "2026-12-02T08:21:55.028Z",
+  "scrapedAt": "2026-12-03T05:53:43.414Z",
   "moves": [
     {
       "move": "Jab",
@@ -4543,7 +4543,7 @@
       "startup": 16,
       "hitboxes": [
         {
-          "hitbox": "Stomp",
+          "hitbox": "Airborne",
           "shieldSafety": {
             "min": -4,
             "max": -4
@@ -4609,6 +4609,59 @@
           "autoFloorhuggable": false,
           "bkb": 6,
           "kbs": 0.6,
+          "hitstunMultiplier": 1,
+          "damage": 13,
+          "endlag": 20
+        },
+        {
+          "hitbox": "Grounded",
+          "shieldSafety": {
+            "min": -4,
+            "max": -4
+          },
+          "shieldRaw": "-4",
+          "tumblePercent": {
+            "min": 0,
+            "max": 1,
+            "aerial": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "tumbleRaw": "0 - 1%",
+          "perCharacterTumble": {
+            "ZETTERBURN": 0,
+            "WRASTOR": 0,
+            "RANNO": 0,
+            "ORCANE": 0,
+            "MAYPUL": 0,
+            "LOXODONT": 1,
+            "KRAGG": 0,
+            "FLEET": 0,
+            "CLAIREN": 0,
+            "FORSBURN": 0,
+            "ETALUS": 0,
+            "OLYMPIA": 0,
+            "ABSA": 0,
+            "GALVAN": 0,
+            "LA REINA": 0,
+            "SLADE": 0,
+            "GOUIE": 0,
+            "BIG GOUIE": 0,
+            "BURNETTE": 0
+          },
+          "perCharacterTumbleAerial": {
+            "LOXODONT": 0
+          },
+          "knockbackAngle": 270,
+          "knockbackAngleMode": "SpecifiedAngle",
+          "forceTumble": false,
+          "forceFlinch": false,
+          "asdiMultiplier": -1,
+          "sdiMultiplier": 1,
+          "autoFloorhuggable": false,
+          "bkb": 6,
+          "kbs": 0.85,
           "hitstunMultiplier": 1,
           "damage": 13,
           "endlag": 20
