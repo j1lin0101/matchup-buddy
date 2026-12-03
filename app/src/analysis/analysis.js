@@ -37,6 +37,7 @@ const SAFE_THRESHOLD = -3;
  */
 const JUMP_CANCEL_OOS_SPECIALS = {
   'Zetterburn': ['Neutral Special'],
+  'Burnette': ['Down Special'],
 };
 
 function isGrabMove(moveName) {
