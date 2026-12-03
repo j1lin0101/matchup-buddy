@@ -23,7 +23,9 @@
  *   Default (everything else)      → SHIELD_DROP_FRAMES (11) + startup
  *   Up Special, Up Smash           → raw startup, no extra delay (these
  *                                     skip putting the shield down first)
- *   Aerials (jump then act)        → AERIAL_OOS_DELAY (3) + startup
+ *   Aerials (jump then act)        → AERIAL_OOS_DELAY (6) + startup (base
+ *                                     3f jumpsquat-equivalent delay, +3
+ *                                     extra frames per the user, 2026-12)
  *   Grab                           → GRAB_OOS_DELAY (4) + startup (grab's
  *                                     own shorter shieldgrab waiting period,
  *                                     not the full shield-drop)
@@ -49,7 +51,7 @@
 
 const SHIELD_DROP_FRAMES = 11;
 const GRAB_OOS_DELAY = 4;
-const AERIAL_OOS_DELAY = 3;
+const AERIAL_OOS_DELAY = 6;
 const UP_B_UP_SMASH_OOS_DELAY = 0;
 const SAFE_THRESHOLD = -3;
 
