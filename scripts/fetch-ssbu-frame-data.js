@@ -208,7 +208,7 @@ function classifyAttack(name) {
   if (SMASH_PATTERN.test(name)) return 'Smashes';
   if (AERIAL_PATTERN.test(name) || ZAIR_PATTERN.test(name)) return 'Aerials';
   if (THROW_PATTERN.test(name)) return 'Grabs/Throws';
-  if (GRAB_PATTERN.test(name) || PUMMEL_PATTERN.test(name)) return 'Grabs/Throws';
+  if (GRAB_PATTERN.test(name)) return 'Grabs/Throws';
   if (GETUP_LEDGE_PATTERN.test(name)) return 'Getup/Ledge';
   return 'Specials';
 }
@@ -535,10 +535,9 @@ function flagExcludedSpecials(slug, moves) {
 // top-level attacks instead of nesting them as hitboxes of one "Grab",
 // "Dash Grab"/"Pivot Grab") into a single "Grab" move — the app only ever
 // shows one universal "Grab" OOS option, matching Melee/Rivals'
-// convention. "Pummel" is split back out as its own small Grabs/Throws
-// move (it has a real, distinct shield-safety number of its own and isn't
-// a selectable OOS option either way, since it only exists once a grab
-// has already connected).
+// convention. Pummel hitboxes are dropped entirely — not a selectable
+// OOS option either way, since it only exists once a grab has already
+// connected, and not useful enough as standalone data to surface.
 const GRAB_FAMILY_PATTERN = /^(dash\s+|pivot\s+|standing\s+)?grab$/i;
 
 function isPummelHitbox(name) {
@@ -584,24 +583,22 @@ function groupRowsIntoMoves(rows) {
   });
 
   // Pool the grab family into one "Grab" bucket (see GRAB_FAMILY_PATTERN's
-  // doc), peeling Pummel/Release sub-hitboxes out into their own entries.
+  // doc), dropping Pummel/Release sub-hitboxes entirely.
   const grabRows = [];
-  const pummelRows = [];
   for (const attack of [...order]) {
     if (!GRAB_FAMILY_PATTERN.test(attack)) continue;
     const rowsForAttack = byAttack.get(attack);
     rowsForAttack.forEach(row => {
-      if (isPummelHitbox(row.name)) pummelRows.push(row);
-      else if (!isGrabReleaseHitbox(row.name)) grabRows.push(row);
+      if (!isPummelHitbox(row.name) && !isGrabReleaseHitbox(row.name)) grabRows.push(row);
     });
     byAttack.delete(attack);
     order.splice(order.indexOf(attack), 1);
   }
   if (grabRows.length) { byAttack.set('Grab', grabRows); order.push('Grab'); }
-  if (pummelRows.length) { byAttack.set('Pummel', pummelRows); order.push('Pummel'); }
 
   const moves = [];
   order.forEach(attack => {
+    if (PUMMEL_PATTERN.test(attack)) return;
     const attackRows = byAttack.get(attack);
     const category = classifyAttack(attack);
 

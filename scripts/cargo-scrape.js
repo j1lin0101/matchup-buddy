@@ -1,16 +1,32 @@
 'use strict';
 /**
  * cargo-scrape.js
- * Builds data/characters/*.json using the dragdown.wiki Cargo API (Special:CargoExport).
+ * Builds data/characters/*.json for Rivals of Aether 2 from dragdown.wiki.
  *
- * Tables used:
- *   ROA2_MoveMode   – frame data, active windows, per-hitbox custom SS overrides
- *   ROA2_HitData    – damage, knockback, stun multipliers
- *   ROA2_Articles   – projectile / article flags
- *   CharacterData_RoA2 – weights (for tumble % calculation). Renamed from
- *     ROA2_CharacterData in a site-wide Cargo table restructuring (matches
- *     the CharacterData_<Game> convention now used for every other game on
- *     the wiki, e.g. CharacterData_SSBU, CharacterData_PPlus).
+ * Move/hit/character-weight data comes from the **Bucket** extension
+ * (`action=bucket`, Lua-statement queries), NOT Cargo — dragdown moved this
+ * data off Cargo at some point (the old `ROA2_MoveMode`/`ROA2_HitData`/
+ * `CharacterData_RoA2` Cargo tables are gone for good, confirmed by reading
+ * the actual Lua modules that populate the data now: they call
+ * `mw.bucket("movemode_roa2").put(...)`, `mw.bucket("hitdata_roa2").put(...)`,
+ * and `{{#invoke:Bucket|put|character_data_roa2 ...}}` respectively — see
+ * memory: roa2-data-refresh-pending for the full investigation). This file
+ * keeps its old name since the daily `.github/workflows/scrape.yml` cron
+ * job invokes it by that name.
+ *
+ * Projectile/article flags (`ROA2_Articles`) are a genuinely separate,
+ * still-functioning Cargo table, untouched by that migration — those stay
+ * on `Special:CargoExport`.
+ *
+ * Bucket query shape (confirmed against `Module:Modern Move Data`, the Lua
+ * module backing the wiki's own live "Frame Data" display tables):
+ *   bucket('<name>').select('field1','field2',...).where('field','value').run()
+ * `action=bucket` takes that whole statement as a single URL-encoded
+ * `query` parameter and returns `{ bucket: [...] }` (or `{ error: "..." }`).
+ * Multi-hit fields (hit_id/hit_name/hit_active/hit_move_id/
+ * custom_shield_safety) come back as real JSON arrays already, same shape
+ * Cargo's "List of" fields used to give — the rest of this file's grouping
+ * logic is unchanged from the Cargo era for that reason.
  *
  * Shield safety formula (from Module:RoA2_Move_Card):
  *   ShieldStun  = max(2, floor(Damage × 0.8 + 1) + ExtraShieldStun)
@@ -28,7 +44,8 @@ const fetch  = require('node-fetch');
 const fs     = require('fs');
 const path   = require('path');
 
-const BASE     = 'https://dragdown.wiki/wiki/Special:CargoExport';
+const CARGO_BASE   = 'https://dragdown.wiki/wiki/Special:CargoExport';
+const API_BASE     = 'https://dragdown.wiki/w/api.php';
 const DATA_DIR     = path.join(__dirname, '../data/roa2/characters');
 const PUBLIC_DIR   = path.join(__dirname, '../app/public/data/roa2');
 
@@ -124,12 +141,12 @@ const TUMBLE_THRESHOLD  = 26;
 const WRASTOR_WEIGHT    = 71;
 const LOX_WEIGHT        = 110;
 
-// ─── Cargo API ────────────────────────────────────────────────────────────────
+// ─── Cargo API (ROA2_Articles only — still a real, working Cargo table) ──────
 
 async function cargo(table, fields, where, attempt = 1) {
   const p = new URLSearchParams({ tables: table, fields, where, format: 'json', limit: '1000' });
   try {
-    const res = await fetch(`${BASE}?${p}`);
+    const res = await fetch(`${CARGO_BASE}?${p}`);
     if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${table} (${where})`);
     return await res.json();
   } catch (err) {
@@ -137,6 +154,62 @@ async function cargo(table, fields, where, attempt = 1) {
     await new Promise(r => setTimeout(r, attempt * 1000));
     return cargo(table, fields, where, attempt + 1);
   }
+}
+
+// ─── Bucket API (movemode_roa2 / hitdata_roa2 / character_data_roa2) ─────────
+
+// Escapes a value for embedding inside a single-quoted Lua string literal —
+// none of our character names currently need this (no apostrophes), but
+// cheap insurance against a future one that does.
+function luaStringLiteral(value) {
+  return `'${String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+}
+
+// Builds and runs one `bucket('<name>').select(...).where(field, value).run()`
+// statement. `where` is optional — omit it to fetch every row in the bucket
+// (safe for character_data_roa2, which has one row per character and is
+// well under the API's apparent ~500-row page cap; NOT safe for
+// movemode_roa2/hitdata_roa2, which must always be queried per-character).
+async function bucket(name, fields, where, attempt = 1) {
+  const selectClause = fields.map(f => luaStringLiteral(f)).join(',');
+  let query = `bucket(${luaStringLiteral(name)}).select(${selectClause})`;
+  if (where) query += `.where(${luaStringLiteral(where[0])},${luaStringLiteral(where[1])})`;
+  query += '.run()';
+
+  const p = new URLSearchParams({ action: 'bucket', query, format: 'json' });
+  try {
+    const res = await fetch(`${API_BASE}?${p}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status} fetching bucket ${name} (${where})`);
+    const data = await res.json();
+    if (data.error) throw new Error(`Bucket error on ${name} (${where}): ${data.error}`);
+    return data.bucket || [];
+  } catch (err) {
+    if (attempt >= 3) throw err;
+    await new Promise(r => setTimeout(r, attempt * 1000));
+    return bucket(name, fields, where, attempt + 1);
+  }
+}
+
+// Bucket renders a false/unset boolean field as an empty string, unlike
+// Cargo's old 'True'/'False' string convention — handled below. BUT: for
+// three specific fields (b_ignores_weight, b_auto_floorhuggable,
+// force_tumble — all wired through bucketBoolToString) this project found
+// a real bug in dragdown's Bucket→JSON serialization: a row whose
+// wikitext explicitly says e.g. "b_ignores_weight = True" (confirmed
+// directly on Zetterburn's and Kragg's Jab, among others — read straight
+// from the wiki source, not inferred) still comes back as "" when queried
+// through `action=bucket`. True and false are indistinguishable for these
+// fields via this API as it currently stands — this is not something a
+// smarter check here can fix, since the data itself is wrong by the time
+// it reaches us. Shipped anyway per explicit user decision: shield safety/
+// OOS (the main feature) never touches these three fields, so only the
+// Tumble % display (ignores-weight / always-tumbles cases) and the
+// Floorhug/CC breaker panel (auto-floorhuggable) are affected, for
+// whichever specific moves rely on them. Revisit if dragdown ever fixes
+// the serialization bug — there's no scraper-side workaround available.
+function bucketBoolToString(v) {
+  const truthy = v === true || v === 'true' || v === 'True' || v === '1' || v === 1;
+  return truthy ? 'True' : 'False';
 }
 
 // ─── Shield safety helpers ────────────────────────────────────────────────────
@@ -366,20 +439,58 @@ function parseStartup(raw) {
 async function scrapeCharacter(charName, charSlug, characterWeights) {
   process.stdout.write(`  ${charName}... `);
 
-  const [modes, hitDataArr, articlesArr] = await Promise.all([
-    cargo('ROA2_MoveMode',
-      'chara,attack,mode,startup,endlag,landingLag,iasa,hitID,hitName,hitActive,hitMoveID,customShieldSafety',
-      `chara="${charName}"`),
-    cargo('ROA2_HitData',
-      'chara,moveID,nameID,Damage,BaseKnockback,KnockbackScaling,ExtraShieldStun,' +
-      'HitpauseMultiplier,ShieldHitpauseMultiplier,HitstunMultiplier,ForceTumble,' +
-      'KnockbackAngle,KnockbackAngleMode,bIgnoresWeight,' +
-      'bForceFlinch,ASDIMultiplier,SDIMultiplier,bAutoFloorhuggable',
-      `chara="${charName}"`),
+  const [rawModes, rawHitData, articlesArr] = await Promise.all([
+    bucket('movemode_roa2',
+      ['chara', 'attack', 'mode', 'startup', 'endlag', 'landing_lag', 'iasa',
+        'hit_id', 'hit_name', 'hit_active', 'hit_move_id', 'custom_shield_safety'],
+      ['chara', charName]),
+    bucket('hitdata_roa2',
+      ['chara', 'move_id', 'name_id', 'damage', 'base_knockback', 'knockback_scaling',
+        'extra_shield_stun', 'hitpause_multiplier', 'hitstun_multiplier', 'force_tumble',
+        'knockback_angle', 'knockback_angle_mode', 'b_ignores_weight', 'b_force_flinch',
+        'asdi_multiplier', 'sdi_multiplier', 'b_auto_floorhuggable'],
+      ['chara', charName]),
     cargo('ROA2_Articles',
       'chara,moveID,ArticleName,bIsProjectile,bIsAttachedToOwner',
       `chara="${charName}"`),
   ]);
+
+  // Normalized back into the same shape/field-naming this file's formulas
+  // have used since the Cargo era, so nothing downstream of this needs to
+  // know or care which transport the data actually came in over.
+  const modes = rawModes.map(m => ({
+    chara: m.chara,
+    attack: m.attack,
+    mode: m.mode,
+    startup: m.startup,
+    endlag: m.endlag,
+    landingLag: m.landing_lag,
+    iasa: m.iasa,
+    hitID: m.hit_id,
+    hitName: m.hit_name,
+    hitActive: m.hit_active,
+    hitMoveID: m.hit_move_id,
+    customShieldSafety: m.custom_shield_safety,
+  }));
+  const hitDataArr = rawHitData.map(h => ({
+    chara: h.chara,
+    moveID: h.move_id,
+    nameID: h.name_id,
+    Damage: h.damage,
+    BaseKnockback: h.base_knockback,
+    KnockbackScaling: h.knockback_scaling,
+    ExtraShieldStun: h.extra_shield_stun,
+    HitpauseMultiplier: h.hitpause_multiplier,
+    HitstunMultiplier: h.hitstun_multiplier,
+    ForceTumble: bucketBoolToString(h.force_tumble),
+    KnockbackAngle: h.knockback_angle,
+    KnockbackAngleMode: h.knockback_angle_mode,
+    bIgnoresWeight: bucketBoolToString(h.b_ignores_weight),
+    bForceFlinch: bucketBoolToString(h.b_force_flinch),
+    ASDIMultiplier: h.asdi_multiplier,
+    SDIMultiplier: h.sdi_multiplier,
+    bAutoFloorhuggable: bucketBoolToString(h.b_auto_floorhuggable),
+  }));
 
   // Some forms (e.g. Big Gouie) have no Articles rows of their own — their
   // projectiles are filed under the base character's chara value instead.
@@ -562,8 +673,11 @@ async function scrapeCharacter(charName, charSlug, characterWeights) {
 
 async function main() {
   console.log('Fetching character weights...');
-  const weightRows    = await cargo('CharacterData_RoA2', 'chara,Weight', 'chara IS NOT NULL');
-  const characterWeights = weightRows.map(r => ({ chara: r.chara, Weight: Number(r.Weight) }));
+  // No per-character `where` here — character_data_roa2 has one row per
+  // character (well under the API's apparent page cap), so this one query
+  // gets everyone at once, same as the old Cargo "chara IS NOT NULL" fetch.
+  const weightRows    = await bucket('character_data_roa2', ['chara', 'weight']);
+  const characterWeights = weightRows.map(r => ({ chara: r.chara, Weight: Number(r.weight) }));
   console.log(`  ${characterWeights.length} characters loaded.\n`);
 
   if (!fs.existsSync(DATA_DIR))   fs.mkdirSync(DATA_DIR,   { recursive: true });
