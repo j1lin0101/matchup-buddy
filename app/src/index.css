@@ -164,17 +164,99 @@ body {
   .accordion-counts-divider { display: none; }
 }
 
-/* ── Responsive: Breakdown table column headers ── */
-.col-headers {
-  padding: 6px 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
-  display: grid;
-  grid-template-columns: 0.6fr 140px 1fr;
-  gap: 16px;
+/* ── Move tile strip (replaces the old table rows) ── */
+.move-tile-strip-wrap {
+  position: relative;
+  margin: 0 -1px; /* bleed to the card's own edge, under its 1px border */
 }
+.move-tile-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 16px 14px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+}
+.move-tile-strip::-webkit-scrollbar { height: 6px; }
+.move-tile-strip::-webkit-scrollbar-track { background: transparent; }
+.move-tile-strip::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 4px; }
+.move-tile-strip::-webkit-scrollbar-thumb:hover { background: var(--text); }
+
+.move-tile-fade {
+  position: absolute;
+  top: 0;
+  bottom: 14px;
+  width: 28px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 2;
+}
+.move-tile-fade.show { opacity: 1; }
+.move-tile-fade-left  { left: 0;  background: linear-gradient(to right, var(--surface), transparent); }
+.move-tile-fade-right { right: 0; background: linear-gradient(to left,  var(--surface), transparent); }
+
+.move-tile {
+  flex: 0 0 150px;
+  min-width: 0;
+  scroll-snap-align: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: flex-basis 0.22s ease, opacity 0.22s ease, border-color 0.22s ease;
+}
+.move-tile.focused { flex-basis: 280px; border-color: var(--accent); }
+.move-tile.dimmed  { opacity: 0.4; }
+
+.move-tile-move   { font-size: 0.82rem; font-weight: 600; line-height: 1.3; text-align: left; }
+.move-tile-glance { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.move-tile-stat-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.move-tile-stat-val   { font-size: 0.85rem; font-weight: 700; margin-top: 1px; }
+
+.move-tile-detail {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: none;
+}
+.move-tile.focused .move-tile-detail { display: block; }
+.move-tile-detail-label { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.move-tile-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.move-tile-chip {
+  font-size: 0.68rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+
+.move-tile-sort {
+  display: flex;
+  gap: 6px;
+  padding: 6px 16px 0;
+}
+.move-tile-sort button {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  cursor: pointer;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.move-tile-sort button.active { color: var(--text); }
+
 @media (max-width: 600px) {
-  .col-headers { display: none; }
+  .move-tile { flex-basis: 128px; }
+  .move-tile.focused { flex-basis: 240px; }
 }
 
 /* ── Tab bar ── */
@@ -206,100 +288,6 @@ body {
 /* ── Prevent horizontal overflow on mobile ── */
 @media (max-width: 600px) {
   #root > div { overflow-x: hidden; }
-}
-
-/* ── On Hit table rows ── */
-.on-hit-col-headers {
-  padding: 6px 16px;
-  border-bottom: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: 0.8fr 90px 110px 1fr;
-  gap: 16px;
-}
-.on-hit-row {
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: 0.8fr 90px 110px 1fr;
-  gap: 16px;
-  align-items: center;
-  font-size: 0.82rem;
-}
-@media (max-width: 600px) {
-  .on-hit-col-headers { display: none; }
-  .on-hit-row {
-    grid-template-columns: 2fr 3fr;
-    grid-template-rows: auto auto auto;
-    gap: 4px 12px;
-    align-items: start;
-  }
-  .on-hit-row > div:nth-child(1) { grid-column: 1; grid-row: 1 / 3; align-self: start; }
-  .on-hit-row > div:nth-child(2) { grid-column: 2; grid-row: 1; text-align: right; justify-self: end; }
-  .on-hit-row > div:nth-child(3) { grid-column: 2; grid-row: 2; text-align: right; justify-self: end; }
-  .on-hit-row > div:nth-child(4) { grid-column: 2; grid-row: 3; text-align: right; }
-  .on-hit-row > div:nth-child(4) > div { justify-content: flex-end; }
-}
-
-/* ── Responsive: Move row ── */
-.move-row {
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: 0.6fr 140px 1fr;
-  gap: 16px;
-  align-items: start;
-  font-size: 0.82rem;
-}
-@media (max-width: 600px) {
-  .move-row {
-    grid-template-columns: 2fr 3fr;
-    grid-template-rows: auto auto auto;
-    gap: 4px 12px;
-    padding: 10px 16px;
-    align-items: start;
-  }
-  .move-row > div:nth-child(1) { grid-column: 1; grid-row: 1 / 3; align-self: start; }
-  .move-row > div:nth-child(2) { grid-column: 2; grid-row: 1; text-align: right; justify-self: end; }
-  .move-row > div:nth-child(3) { grid-column: 2; grid-row: 2; text-align: right; }
-  .move-row > div:nth-child(3) > div { justify-content: flex-end; }
-  .move-row-badges {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .hitbox-label {
-    display: block !important;
-    margin-left: 0 !important;
-    margin-top: 3px;
-  }
-}
-
-/* ── Simplified view: Move + Punish Options only ── */
-.col-headers.simplified,
-.move-row.simplified {
-  grid-template-columns: 0.6fr 1fr;
-}
-.on-hit-col-headers.simplified,
-.on-hit-row.simplified {
-  grid-template-columns: 0.8fr 1fr;
-}
-@media (max-width: 600px) {
-  .move-row.simplified,
-  .on-hit-row.simplified {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-  }
-  .move-row.simplified > div,
-  .on-hit-row.simplified > div {
-    grid-column: 1;
-    text-align: left;
-    justify-self: stretch;
-  }
-  .move-row.simplified > div:nth-child(1),
-  .on-hit-row.simplified > div:nth-child(1) { grid-row: 1; }
-  .move-row.simplified > div:nth-child(2),
-  .on-hit-row.simplified > div:nth-child(2) { grid-row: 2; margin-top: 4px; }
 }
 
 /* ── Toolbar row: every unit gets its own explicit width so alignment never

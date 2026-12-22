@@ -32,25 +32,11 @@ function tumbleColor(pct) {
   return '#444455'                  // very muted    — extreme threshold, rarely relevant
 }
 
-function ShieldBadge({ value, color }) {
+function ShieldValue({ value, color }) {
   if (!value) return null
   const v = value.max
   const label = value.min === value.max ? `${v > 0 ? '+' : ''}${v}` : `${value.min} to ${value.max}`
-  return (
-    <span style={{
-      display: 'inline-block',
-      padding: '2px 8px',
-      borderRadius: '4px',
-      background: color + '22',
-      color,
-      border: `1px solid ${color}44`,
-      fontSize: '0.75rem',
-      fontWeight: 700,
-      whiteSpace: 'nowrap',
-    }}>
-      {label}
-    </span>
-  )
+  return <div className="move-tile-stat-val" style={{ color }}>{label}</div>
 }
 
 const PROJECTILE_COLOR = '#7B68EE'
@@ -59,37 +45,21 @@ const PROJ_TOOLTIP = "This hitbox is flagged as a projectile by the game and wik
 const STUN_COLOR = '#E69F00'
 const STUN_TOOLTIP = "This move has special properties (e.g. active for many frames while falling, can be jump-cancelled, hits during landing, or has a unique hitbox) that make a fixed shield safety value unreliable. We show raw shield stun so you can assess the situation yourself."
 
-function ProjectileBadge({ stun }) {
+function ProjectileValue({ stun }) {
   const [visible, setVisible] = useState(false)
   return (
-    <span style={{ position: 'relative', display: 'inline-flex' }}>
-      <span
-        onMouseEnter={() => setVisible(true)}
-        onMouseLeave={() => setVisible(false)}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '4px',
-          padding: '2px 8px',
-          borderRadius: '4px',
-          background: PROJECTILE_COLOR + '22',
-          color: PROJECTILE_COLOR,
-          border: `1px solid ${PROJECTILE_COLOR}44`,
-          fontSize: '0.75rem',
-          fontWeight: 700,
-          whiteSpace: 'nowrap',
-          cursor: 'help',
-        }}
-      >
-        <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>PROJ</span>
-        {stun}
-      </span>
+    <span style={{ position: 'relative', display: 'inline-block', cursor: 'help' }}
+      onMouseEnter={() => setVisible(true)}
+      onMouseLeave={() => setVisible(false)}
+    >
+      <div className="move-tile-stat-val" style={{ color: PROJECTILE_COLOR }}>
+        <span style={{ fontSize: '0.65rem', opacity: 0.8, marginRight: '4px' }}>PROJ</span>{stun}
+      </div>
       {visible && (
         <span style={{
           position: 'absolute',
           bottom: 'calc(100% + 6px)',
-          left: '50%',
-          transform: 'translateX(-50%)',
+          left: '0',
           background: '#1a1a2e',
           color: '#e0e0f0',
           border: `1px solid ${PROJECTILE_COLOR}66`,
@@ -110,37 +80,21 @@ function ProjectileBadge({ stun }) {
   )
 }
 
-function StunBadge({ stun }) {
+function StunValue({ stun }) {
   const [visible, setVisible] = useState(false)
   return (
-    <span style={{ position: 'relative', display: 'inline-flex' }}>
-      <span
-        onMouseEnter={() => setVisible(true)}
-        onMouseLeave={() => setVisible(false)}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '4px',
-          padding: '2px 8px',
-          borderRadius: '4px',
-          background: STUN_COLOR + '22',
-          color: STUN_COLOR,
-          border: `1px solid ${STUN_COLOR}44`,
-          fontSize: '0.75rem',
-          fontWeight: 700,
-          whiteSpace: 'nowrap',
-          cursor: 'help',
-        }}
-      >
-        <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>STUN</span>
-        {stun}
-      </span>
+    <span style={{ position: 'relative', display: 'inline-block', cursor: 'help' }}
+      onMouseEnter={() => setVisible(true)}
+      onMouseLeave={() => setVisible(false)}
+    >
+      <div className="move-tile-stat-val" style={{ color: STUN_COLOR }}>
+        <span style={{ fontSize: '0.65rem', opacity: 0.8, marginRight: '4px' }}>STUN</span>{stun}
+      </div>
       {visible && (
         <span style={{
           position: 'absolute',
           bottom: 'calc(100% + 6px)',
-          left: '50%',
-          transform: 'translateX(-50%)',
+          left: '0',
           background: '#1a1a2e',
           color: '#e0e0f0',
           border: `1px solid ${STUN_COLOR}66`,
@@ -404,7 +358,7 @@ function FloorhugList({ charData, accent }) {
   )
 }
 
-function TumbleBadge({ row, defenderName }) {
+function TumbleValue({ row, defenderName }) {
   const key = defenderName ? defenderName.toUpperCase() : null
 
   // Grounded value (numeric for coloring, string for display)
@@ -431,94 +385,97 @@ function TumbleBadge({ row, defenderName }) {
     aerialStr = min === max ? `${min}%` : `${min}–${max}%`
   }
 
-  if (!groundedStr) return <span style={{ color: 'var(--muted)', fontSize: '0.75rem' }}>—</span>
-
-  const makeBadge = (num, str) => {
-    const color = tumbleColor(num)
-    return {
-      style: {
-        display: 'inline-block',
-        padding: '2px 8px',
-        borderRadius: '4px',
-        background: color + '22',
-        color,
-        border: `1px solid ${color}55`,
-        fontSize: '0.75rem',
-        fontWeight: 700,
-        whiteSpace: 'nowrap',
-      },
-      str,
-    }
-  }
-
-  const gBadge = makeBadge(groundedNum, groundedStr)
+  if (!groundedStr) return <div className="move-tile-stat-val" style={{ color: 'var(--muted)' }}>—</div>
 
   if (aerialStr && aerialStr !== groundedStr) {
-    const aBadge = makeBadge(aerialNum, aerialStr)
     return (
-      <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '4px', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
-        <span style={gBadge.style}>Grounded {gBadge.str}</span>
-        <span style={aBadge.style}>Aerial {aBadge.str}</span>
-      </div>
+      <>
+        <div className="move-tile-stat-val" style={{ color: tumbleColor(groundedNum) }}>Grounded {groundedStr}</div>
+        <div className="move-tile-stat-val" style={{ color: tumbleColor(aerialNum) }}>Aerial {aerialStr}</div>
+      </>
     )
   }
 
-  return <span style={gBadge.style}>{gBadge.str}</span>
+  return <div className="move-tile-stat-val" style={{ color: tumbleColor(groundedNum) }}>{groundedStr}</div>
 }
 
-function MoveRow({ row, attackerName, defenderName, oosFilter, simplified }) {
-  const statusColor = row.isSafe ? SAFE_COLOR : row.isRisky ? RISKY_COLOR : PUNISH_COLOR
+// A horizontally-scrolling strip of move tiles, shared by the On Shield and
+// On Hit breakdowns. Each tile shows the move + one glance stat by default;
+// clicking (or tapping) a tile widens it, dims its siblings, centers it via
+// scroll, and reveals the full punish-option chip list. Tapping outside the
+// strip (or re-clicking the open tile) clears focus. Edge fades hint that a
+// row scrolls further when it isn't already at that end.
+function MoveTileStrip({ tiles }) {
+  const [focusedKey, setFocusedKey] = useState(null)
+  const stripRef = useRef(null)
+  const [fade, setFade] = useState({ left: false, right: false })
+
+  function updateFade() {
+    const el = stripRef.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    setFade({ left: el.scrollLeft > 4, right: el.scrollLeft < max - 4 })
+  }
+
+  useEffect(() => { updateFade() }, [tiles.length])
+
+  useEffect(() => {
+    function handleOutside(e) {
+      if (stripRef.current && !stripRef.current.contains(e.target)) setFocusedKey(null)
+    }
+    document.addEventListener('click', handleOutside)
+    return () => document.removeEventListener('click', handleOutside)
+  }, [])
+
+  function toggleFocus(key, el) {
+    setFocusedKey(prev => {
+      const next = prev === key ? null : key
+      if (next && el) {
+        requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }))
+      }
+      return next
+    })
+  }
 
   return (
-    <div className={`move-row${simplified ? ' simplified' : ''}`}>
-      {/* Move + hitbox */}
-      <div>
-        <span style={{ fontWeight: 600, color: statusColor }}>{getDisplayName(attackerName, row.move)}</span>
-        {row.hitbox && (
-          <span className="hitbox-label" style={{ color: 'var(--muted)', marginLeft: '6px', fontSize: '0.75rem' }}>
-            [{row.hitbox}]
-          </span>
-        )}
+    <div className="move-tile-strip-wrap">
+      <div className="move-tile-strip" ref={stripRef} onScroll={updateFade}>
+        {tiles.map(t => {
+          const isFocused = focusedKey === t.key
+          const isDimmed = focusedKey !== null && !isFocused
+          return (
+            <div
+              key={t.key}
+              className={`move-tile${isFocused ? ' focused' : ''}${isDimmed ? ' dimmed' : ''}`}
+              onClick={e => toggleFocus(t.key, e.currentTarget)}
+            >
+              <div className="move-tile-move">
+                <span style={{ color: t.color }}>{t.moveLabel}</span>
+                {t.hitbox && (
+                  <span className="hitbox-label" style={{ color: 'var(--muted)', marginLeft: '6px', fontSize: '0.7rem' }}>
+                    [{t.hitbox}]
+                  </span>
+                )}
+              </div>
+              <div className="move-tile-glance">{t.glance}</div>
+              <div className="move-tile-detail">
+                <div className="move-tile-detail-label">{t.punishLabel}</div>
+                {t.punishes.length > 0 ? (
+                  <div className="move-tile-chips">
+                    {t.punishes.map((p, i) => (
+                      <span key={i} className="move-tile-chip">{p.label} <span style={{ color: 'var(--muted)' }}>{p.frame}f</span></span>
+                    ))}
+                  </div>
+                ) : t.emptyPunishMsg ? (
+                  <div style={{ color: 'var(--muted)', fontSize: '0.72rem', marginTop: '4px' }}>{t.emptyPunishMsg}</div>
+                ) : null}
+              </div>
+            </div>
+          )
+        })}
       </div>
-
-      {/* Shield safety */}
-      {!simplified && (
-        <div className="move-row-badges" style={{ textAlign: 'center' }}>
-          {row.shieldSafety?.isProjectile
-            ? <ProjectileBadge stun={row.shieldSafety.min} />
-            : row.shieldSafety?.isStun
-              ? <StunBadge stun={row.shieldSafety.min} />
-              : <ShieldBadge value={row.shieldSafety} color={statusColor} />}
-        </div>
-      )}
-
-      {/* Punishes */}
-      <div>
-        {row.punishes && row.punishes.length > 0 ? (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-            {(oosFilter && oosFilter.size > 0
-              ? row.punishes.filter(p => oosFilter.has(p.move))
-              : row.punishes
-            ).map((p, i) => (
-              <span key={i} style={{
-                padding: '1px 7px',
-                borderRadius: '4px',
-                background: 'var(--surface)',
-                border: '1px solid var(--border)',
-                fontSize: '0.72rem',
-                color: 'var(--text)',
-                whiteSpace: 'nowrap',
-              }}>
-                {p.label} <span style={{ color: 'var(--muted)' }}>{p.oosStartup}f</span>
-              </span>
-            ))}
-          </div>
-        ) : (
-          row.isPunishable
-            ? <span style={{ color: 'var(--muted)', fontSize: '0.75rem' }}>No OOS option fast enough</span>
-            : null
-        )}
-      </div>
+      <div className={`move-tile-fade move-tile-fade-left${fade.left ? ' show' : ''}`} />
+      <div className={`move-tile-fade move-tile-fade-right${fade.right ? ' show' : ''}`} />
     </div>
   )
 }
@@ -533,10 +490,10 @@ function getTumbleNum(row, defKey) {
   return null
 }
 
-function CategoryAccordion({ category, rows, attackerName, defenderName, oosFilter, isPerfectShield, simplified }) {
+function CategoryAccordion({ category, rows, attackerName, defenderName, oosFilter, isPerfectShield }) {
   const [open, setOpen] = useState(true)
   const [sortBy, setSortBy] = useState('shield')   // 'move' | 'shield'
-  const [sortDir, setSortDir] = useState(1)
+  const [sortDir, setSortDir] = useState(-1)       // -1 = safest (highest) first
 
   const safe      = rows.filter(r => r.isSafe).length
   const risky     = rows.filter(r => r.isRisky).length
@@ -566,30 +523,43 @@ function CategoryAccordion({ category, rows, attackerName, defenderName, oosFilt
     })
   }, [rows, sortBy, sortDir])
 
-  function SortHeader({ col, label, align }) {
+  function SortButton({ col, label }) {
     const active = sortBy === col
     const arrow = active ? (sortDir > 0 ? ' ▲' : ' ▼') : ' ↕'
     return (
-      <button
-        onClick={() => handleSort(col)}
-        style={{
-          background: 'none',
-          border: 'none',
-          padding: 0,
-          cursor: 'pointer',
-          fontSize: '0.65rem',
-          fontWeight: 700,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          color: active ? 'var(--text)' : 'var(--muted)',
-          textAlign: align || 'left',
-          width: '100%',
-        }}
-      >
+      <button className={active ? 'active' : ''} onClick={() => handleSort(col)}>
         {label}<span style={{ opacity: active ? 1 : 0.45 }}>{arrow}</span>
       </button>
     )
   }
+
+  const tiles = useMemo(() => sorted.map((row, i) => {
+    const statusColor = row.isSafe ? SAFE_COLOR : row.isRisky ? RISKY_COLOR : PUNISH_COLOR
+    const glance = (
+      <div>
+        <div className="move-tile-stat-label">On Shield</div>
+        {row.shieldSafety?.isProjectile
+          ? <ProjectileValue stun={row.shieldSafety.min} />
+          : row.shieldSafety?.isStun
+            ? <StunValue stun={row.shieldSafety.min} />
+            : <ShieldValue value={row.shieldSafety} color={statusColor} />}
+      </div>
+    )
+    const punishes = (oosFilter && oosFilter.size > 0
+      ? (row.punishes || []).filter(p => oosFilter.has(p.move))
+      : (row.punishes || [])
+    ).map(p => ({ label: p.label, frame: p.oosStartup }))
+    return {
+      key: `${row.move}-${row.hitbox}-${i}`,
+      moveLabel: getDisplayName(attackerName, row.move),
+      hitbox: row.hitbox,
+      color: statusColor,
+      glance,
+      punishLabel: 'Punish Options',
+      punishes,
+      emptyPunishMsg: row.isPunishable ? 'No OOS option fast enough' : null,
+    }
+  }), [sorted, oosFilter, attackerName])
 
   return (
     <div style={{
@@ -637,18 +607,16 @@ function CategoryAccordion({ category, rows, attackerName, defenderName, oosFilt
 
       {open && (
         <div style={{ background: 'var(--surface)' }}>
-          {/* Column headers */}
-          <div className={`col-headers${simplified ? ' simplified' : ''}`}>
-            <SortHeader col="move" label="Move" />
-            {!simplified && <SortHeader col="shield" label="On Shield" align="center" />}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)' }}>Punish Options</span>
-              <span style={{ fontSize: '0.6rem', color: 'var(--muted)', opacity: 0.6 }}>
-                {isPerfectShield ? 'Grounded only · No shield release' : 'Shield release 12f · Jump squat 4f'}
-              </span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 16px 0', flexWrap: 'wrap', gap: '6px' }}>
+            <div className="move-tile-sort">
+              <SortButton col="move" label="Move" />
+              <SortButton col="shield" label="On Shield" />
             </div>
+            <span style={{ fontSize: '0.6rem', color: 'var(--muted)', opacity: 0.6 }}>
+              {isPerfectShield ? 'Grounded only · No shield release' : 'Shield release 12f · Jump squat 4f'}
+            </span>
           </div>
-          {sorted.map((row, i) => <MoveRow key={i} row={row} attackerName={attackerName} defenderName={defenderName} oosFilter={oosFilter} simplified={simplified} />)}
+          <MoveTileStrip tiles={tiles} />
         </div>
       )}
     </div>
@@ -838,22 +806,14 @@ function OOSFilterBar({ defenderOOS, oosFilter, setOosFilter, defenderName, defe
 
 /* ── On Hit Components ── */
 
-function OnHitAdvBadge({ adv }) {
-  if (adv === null) return <span style={{ color: 'var(--muted)', fontSize: '0.75rem' }}>—</span>
+function OnHitAdvValue({ adv }) {
+  if (adv === null) return <div className="move-tile-stat-val" style={{ color: 'var(--muted)' }}>—</div>
   const color = adv > 0 ? SAFE_COLOR : adv >= -3 ? RISKY_COLOR : PUNISH_COLOR
   const label = `${adv > 0 ? '+' : ''}${adv}`
-  return (
-    <span style={{
-      display: 'inline-block', padding: '2px 8px', borderRadius: '4px',
-      background: color + '22', color, border: `1px solid ${color}44`,
-      fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap',
-    }}>
-      {label}
-    </span>
-  )
+  return <div className="move-tile-stat-val" style={{ color }}>{label}</div>
 }
 
-function OnHitRow({ row, attackerName, defenderName, defKey, pct, simplified }) {
+function makeOnHitTile(row, i, { attackerName, defenderName, defKey, pct }) {
   const amsahThreshold = row.alwaysBreaks ? getRowThreshold(row, defKey, true) : null
   const canAmsah = amsahThreshold != null && pct < amsahThreshold
 
@@ -864,55 +824,39 @@ function OnHitRow({ row, attackerName, defenderName, defKey, pct, simplified }) 
       : row.flugAdvantage > 0 ? SAFE_COLOR : row.flugAdvantage >= -3 ? RISKY_COLOR : PUNISH_COLOR
 
   const advCell = row.breaksFloorhug
-    ? <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}>
-        <span style={{
-          display: 'inline-block', padding: '2px 8px', borderRadius: '4px',
-          background: 'var(--safe)22', color: 'var(--safe)',
-          border: '1px solid var(--safe)44', fontSize: '0.72rem', fontWeight: 700,
-        }}>Knockdown</span>
-        {canAmsah && (
-          <span style={{
-            display: 'inline-block', padding: '1px 6px', borderRadius: '4px',
-            background: 'var(--risky)22', color: 'var(--risky)',
-            border: '1px solid var(--risky)44', fontSize: '0.65rem', fontWeight: 700,
-          }}>Amsah Tech</span>
-        )}
-      </div>
-    : <OnHitAdvBadge adv={row.flugAdvantage} />
+    ? <>
+        <div className="move-tile-stat-val" style={{ color: 'var(--safe)' }}>Knockdown</div>
+        {canAmsah && <div className="move-tile-stat-val" style={{ color: 'var(--risky)' }}>Amsah Tech</div>}
+      </>
+    : <OnHitAdvValue adv={row.flugAdvantage} />
 
-  return (
-    <div className={`on-hit-row${simplified ? ' simplified' : ''}`}>
+  const glance = (
+    <>
       <div>
-        <span style={{ fontWeight: 600, color: moveColor }}>{getDisplayName(attackerName, row.move)}</span>
-        {row.hitbox && (
-          <span className="hitbox-label" style={{ color: 'var(--muted)', marginLeft: '6px', fontSize: '0.75rem' }}>
-            [{row.hitbox}]
-          </span>
-        )}
+        <div className="move-tile-stat-label">On Hit</div>
+        {advCell}
       </div>
-      {!simplified && <div style={{ textAlign: 'center' }}>{advCell}</div>}
-      {!simplified && (
-        <div style={{ textAlign: 'center' }}>
-          <TumbleBadge row={row} defenderName={defenderName} />
-        </div>
-      )}
       <div>
-        {!row.breaksFloorhug && row.punishes && row.punishes.length > 0 ? (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-            {row.punishes.map((p, i) => (
-              <span key={i} style={{
-                padding: '1px 7px', borderRadius: '4px',
-                background: 'var(--surface)', border: '1px solid var(--border)',
-                fontSize: '0.72rem', color: 'var(--text)', whiteSpace: 'nowrap',
-              }}>
-                {p.label} <span style={{ color: 'var(--muted)' }}>{p.onHitStartup}f</span>
-              </span>
-            ))}
-          </div>
-        ) : null}
+        <div className="move-tile-stat-label">Tumble %</div>
+        <TumbleValue row={row} defenderName={defenderName} />
       </div>
-    </div>
+    </>
   )
+
+  const punishes = !row.breaksFloorhug && row.punishes
+    ? row.punishes.map(p => ({ label: p.label, frame: p.onHitStartup }))
+    : []
+
+  return {
+    key: `${row.move}-${row.hitbox}-${i}`,
+    moveLabel: getDisplayName(attackerName, row.move),
+    hitbox: row.hitbox,
+    color: moveColor,
+    glance,
+    punishLabel: 'Punish Options',
+    punishes,
+    emptyPunishMsg: null,
+  }
 }
 
 function getRowThreshold(row, defKey, includeAlwaysBreaks = false) {
@@ -923,14 +867,14 @@ function getRowThreshold(row, defKey, includeAlwaysBreaks = false) {
   return row.tumblePercent.min
 }
 
-function OnHitTable({ attackerData, defenderData, pct, isCrouch, defenderName, categoryFilter, oosFilter, simplified }) {
+function OnHitTable({ attackerData, defenderData, pct, isCrouch, defenderName, categoryFilter, oosFilter }) {
   const defKey = defenderData?.character
   const breakdown = useMemo(
     () => getOnHitBreakdown(attackerData, defenderData, pct, isCrouch),
     [attackerData, defenderData, pct, isCrouch]
   )
-  const [sortCol, setSortCol] = useState(null)
-  const [sortDir, setSortDir] = useState(1)
+  const [sortCol, setSortCol] = useState('adv')
+  const [sortDir, setSortDir] = useState(-1)       // -1 = safest (highest advantage) first
 
   function handleSort(col) {
     if (sortCol === col) setSortDir(d => -d)
@@ -974,21 +918,13 @@ function OnHitTable({ attackerData, defenderData, pct, isCrouch, defenderName, c
     <p style={{ color: 'var(--muted)', fontSize: '0.85rem', padding: '16px' }}>No on-hit data available.</p>
   )
 
-  function ColHeader({ col, label, style }) {
+  function SortButton({ col, label }) {
     const active = sortCol === col
     const arrow = active ? (sortDir > 0 ? ' ▲' : ' ▼') : ' ↕'
     return (
-      <span
-        onClick={() => handleSort(col)}
-        style={{
-          fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em',
-          color: active ? 'var(--accent)' : 'var(--muted)',
-          cursor: 'pointer', userSelect: 'none',
-          ...style,
-        }}
-      >
+      <button className={active ? 'active' : ''} onClick={() => handleSort(col)}>
         {label}<span style={{ opacity: active ? 1 : 0.4 }}>{arrow}</span>
-      </span>
+      </button>
     )
   }
 
@@ -1002,6 +938,7 @@ function OnHitTable({ attackerData, defenderData, pct, isCrouch, defenderName, c
         const risky      = rows.filter(r => !r.breaksFloorhug && r.flugAdvantage != null && r.flugAdvantage <= 0 && r.flugAdvantage >= -3).length
         const punishable = rows.filter(r => !r.breaksFloorhug && r.flugAdvantage != null && r.flugAdvantage < -3).length
         const sortedRows = sortRows(rows)
+        const tiles = sortedRows.map((row, i) => makeOnHitTile(row, i, { attackerName: attackerData.character, defenderName, defKey, pct }))
         return (
         <div key={cat} style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
           <div style={{ padding: '10px 16px', background: 'var(--surface)', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -1022,23 +959,21 @@ function OnHitTable({ attackerData, defenderData, pct, isCrouch, defenderName, c
               </div>
             </div>
           </div>
-          {/* Column headers */}
-          <div className={`on-hit-col-headers${simplified ? ' simplified' : ''}`}>
-            <ColHeader col="move" label="Move" />
-            {!simplified && <ColHeader col="adv" label="On Hit" style={{ textAlign: 'center' }} />}
-            {!simplified && <ColHeader col="tumble" label="Tumble %" style={{ textAlign: 'center' }} />}
-            <span style={{ fontSize: '0.65rem', color: 'var(--muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Punish Options</span>
+          <div style={{ padding: '8px 16px 0' }}>
+            <div className="move-tile-sort">
+              <SortButton col="move" label="Move" />
+              <SortButton col="adv" label="On Hit" />
+              <SortButton col="tumble" label="Tumble %" />
+            </div>
           </div>
-          <div style={{ background: 'var(--surface)' }}>
-            {sortedRows.map((row, i) => <OnHitRow key={i} row={row} attackerName={attackerData.character} defenderName={defenderName} defKey={defKey} pct={pct} simplified={simplified} />)}
-          </div>
+          <MoveTileStrip tiles={tiles} />
         </div>
       )})}
     </div>
   )
 }
 
-function BreakdownTable({ matchup, categoryFilter, oosFilter, isPerfectShield, simplified }) {
+function BreakdownTable({ matchup, categoryFilter, oosFilter, isPerfectShield }) {
   const { breakdown } = matchup
   const visibleCategories = categoryFilter && categoryFilter !== 'All'
     ? [categoryFilter]
@@ -1065,7 +1000,6 @@ function BreakdownTable({ matchup, categoryFilter, oosFilter, isPerfectShield, s
             defenderName={matchup.defender}
             oosFilter={oosFilter}
             isPerfectShield={isPerfectShield}
-            simplified={simplified}
           />
         )
       })}
@@ -1272,26 +1206,6 @@ function FilterModal({
 // index.css can make toolbar units a bit taller without touching desktop.
 const TOOLBAR_H = 'var(--toolbar-h)'
 
-function SimplifiedIcon() {
-  return (
-    <svg width="15" height="12" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-      <rect x="1" y="1" width="16" height="12" rx="1.5" />
-      <line x1="9" y1="1" x2="9" y2="13" />
-    </svg>
-  )
-}
-
-function ExpandedIcon() {
-  return (
-    <svg width="15" height="12" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-      <rect x="1" y="1" width="16" height="12" rx="1.5" />
-      <line x1="5" y1="1" x2="5" y2="13" />
-      <line x1="9" y1="1" x2="9" y2="13" />
-      <line x1="13" y1="1" x2="13" y2="13" />
-    </svg>
-  )
-}
-
 // A group of options rendered as one self-contained bordered unit, with a divider
 // between each segment inside it.
 function SegmentedToggle({ options, value, onChange, activeColor }) {
@@ -1343,10 +1257,8 @@ function BreakdownSection({
   const [filterModalOpen, setFilterModalOpen] = useState(false)
   const [subTab, setSubTab] = useState('onShield')
   const [shieldMode, setShieldMode] = useState('normal')
-  const [viewMode, setViewMode] = useState('expanded')
   const [pct, setPct] = useState(0)
   const [isCrouch, setIsCrouch] = useState(false)
-  const simplified = viewMode === 'simplified'
 
   const active = view === 'opp' ? matchupVsOpp : matchupVsMe
   const activeColor = view === 'opp' ? 'var(--accent2)' : 'var(--accent)'
@@ -1445,19 +1357,6 @@ function BreakdownSection({
         {/* Toolbar row: view mode, mode-specific controls, filters */}
         {effectiveMatchup && (
               <div className="toolbar-row" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', padding: '10px 16px' }}>
-                {/* View mode icon toggle */}
-                <SegmentedToggle
-                  activeColor={activeColor}
-                  value={viewMode}
-                  onChange={setViewMode}
-                  options={[
-                    { value: 'simplified', icon: <SimplifiedIcon />, title: 'Simplified — Move and Punish Options only' },
-                    { value: 'expanded', icon: <ExpandedIcon />, title: 'Expanded — all columns' },
-                  ]}
-                />
-
-                <ToolbarDivider />
-
                 {subTab === 'onShield' ? (
                   <SegmentedToggle
                     activeColor="var(--accent)"
@@ -1590,12 +1489,11 @@ function BreakdownSection({
           defenderName={defenderData.character}
           categoryFilter={categoryFilter}
           oosFilter={oosFilter}
-          simplified={simplified}
         />
       )}
 
       {subTab === 'onShield' && effectiveMatchup && (
-        <BreakdownTable matchup={effectiveMatchup} categoryFilter={categoryFilter} oosFilter={oosFilter} isPerfectShield={isPerfectShield} simplified={simplified} />
+        <BreakdownTable matchup={effectiveMatchup} categoryFilter={categoryFilter} oosFilter={oosFilter} isPerfectShield={isPerfectShield} />
       )}
     </div>
   )
