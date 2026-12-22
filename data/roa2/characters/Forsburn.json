@@ -1,7 +1,7 @@
 {
   "character": "Forsburn",
   "slug": "Forsburn",
-  "scrapedAt": "2026-12-03T05:53:38.030Z",
+  "scrapedAt": "2026-12-22T07:17:58.743Z",
   "moves": [
     {
       "move": "Jab",
@@ -656,7 +656,7 @@
     },
     {
       "move": "Up Strong",
-      "startup": 7,
+      "startup": 5,
       "hitboxes": [
         {
           "hitbox": "Cape: Cloak Inner",
@@ -779,10 +779,10 @@
         {
           "hitbox": "Dagger",
           "shieldSafety": {
-            "min": -22,
-            "max": -20
+            "min": -24,
+            "max": -22
           },
-          "shieldRaw": "-22 to -20",
+          "shieldRaw": "-24 to -22",
           "tumblePercent": {
             "min": 1,
             "max": 4
@@ -821,15 +821,15 @@
           "kbs": 1.12,
           "hitstunMultiplier": 1,
           "damage": 10,
-          "endlag": 28
+          "endlag": 30
         },
         {
           "hitbox": "Dagger: Dagger Sour",
           "shieldSafety": {
-            "min": -24,
-            "max": -22
+            "min": -26,
+            "max": -24
           },
-          "shieldRaw": "-24 to -22",
+          "shieldRaw": "-26 to -24",
           "tumblePercent": {
             "min": 11,
             "max": 16
@@ -868,7 +868,7 @@
           "kbs": 1,
           "hitstunMultiplier": 1,
           "damage": 8,
-          "endlag": 28
+          "endlag": 30
         }
       ]
     },
