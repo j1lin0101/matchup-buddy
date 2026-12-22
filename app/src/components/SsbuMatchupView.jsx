@@ -74,26 +74,6 @@ function SegmentedToggle({ options, value, onChange, activeColor }) {
   )
 }
 
-function SimplifiedIcon() {
-  return (
-    <svg width="15" height="12" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-      <rect x="1" y="1" width="16" height="12" rx="1.5" />
-      <line x1="9" y1="1" x2="9" y2="13" />
-    </svg>
-  )
-}
-
-function ExpandedIcon() {
-  return (
-    <svg width="15" height="12" viewBox="0 0 18 14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-      <rect x="1" y="1" width="16" height="12" rx="1.5" />
-      <line x1="5" y1="1" x2="5" y2="13" />
-      <line x1="9" y1="1" x2="9" y2="13" />
-      <line x1="13" y1="1" x2="13" y2="13" />
-    </svg>
-  )
-}
-
 // A thin vertical rule placed between separate toolbar units. Hidden on mobile,
 // where the toolbar stacks vertically instead (see .toolbar-row in index.css).
 function ToolbarDivider() {
@@ -291,29 +271,21 @@ function formatStun({ min, max }) {
   return min === max ? String(max) : `${min}/${max}`
 }
 
-// Used in the breakdown table's "On Shield" column, replacing
-// AdvantageBadge entirely for projectile rows.
-function ProjectileStunBadge({ stun }) {
+// Used in the breakdown table's "On Shield" glance stat, replacing
+// AdvantageValue entirely for projectile rows.
+function ProjectileStunValue({ stun }) {
   const [visible, setVisible] = useState(false)
   return (
-    <span style={{ position: 'relative', display: 'inline-flex' }}>
-      <span
-        onMouseEnter={() => setVisible(true)}
-        onMouseLeave={() => setVisible(false)}
-        style={{
-          display: 'inline-flex', alignItems: 'center', gap: '4px',
-          padding: '2px 8px', borderRadius: '4px',
-          background: PROJECTILE_COLOR + '22', color: PROJECTILE_COLOR,
-          border: `1px solid ${PROJECTILE_COLOR}44`,
-          fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap', cursor: 'help',
-        }}
-      >
-        <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>PROJ</span>
-        {formatStun(stun)}
-      </span>
+    <span style={{ position: 'relative', display: 'inline-block', cursor: 'help' }}
+      onMouseEnter={() => setVisible(true)}
+      onMouseLeave={() => setVisible(false)}
+    >
+      <div className="move-tile-stat-val" style={{ color: PROJECTILE_COLOR }}>
+        <span style={{ fontSize: '0.65rem', opacity: 0.8, marginRight: '4px' }}>PROJ</span>{formatStun(stun)}
+      </div>
       {visible && (
         <span style={{
-          position: 'absolute', top: 'calc(100% + 6px)', left: '50%', transform: 'translateX(-50%)',
+          position: 'absolute', bottom: 'calc(100% + 6px)', left: '0',
           background: 'var(--bg)', color: 'var(--text)', border: `1px solid ${PROJECTILE_COLOR}66`,
           borderRadius: '6px', padding: '8px 10px', fontSize: '0.7rem', lineHeight: 1.45,
           width: '240px', whiteSpace: 'normal', zIndex: 1000, pointerEvents: 'none',
@@ -326,7 +298,7 @@ function ProjectileStunBadge({ stun }) {
   )
 }
 
-// Mirrors Rivals' own StunBadge (MatchupView.jsx) — for a non-projectile
+// Mirrors Rivals' own StunValue (MatchupView.jsx) — for a non-projectile
 // move whose Advantage cell wasn't a confidently-parseable single number
 // (a range, a "shieldbreak"/"N/A" sentinel, a multi-line or character-
 // state-variant cell), same treatment as Rivals gives moves like
@@ -337,27 +309,19 @@ function ProjectileStunBadge({ stun }) {
 const STUN_COLOR = '#E69F00'
 const STUN_TOOLTIP = "This move has special properties (e.g. active for many frames while falling, can be jump-cancelled, hits during landing, or has a unique hitbox) that make a fixed shield safety value unreliable. We show raw shield stun so you can assess the situation yourself."
 
-function StunBadge({ stun }) {
+function StunValue({ stun }) {
   const [visible, setVisible] = useState(false)
   return (
-    <span style={{ position: 'relative', display: 'inline-flex' }}>
-      <span
-        onMouseEnter={() => setVisible(true)}
-        onMouseLeave={() => setVisible(false)}
-        style={{
-          display: 'inline-flex', alignItems: 'center', gap: '4px',
-          padding: '2px 8px', borderRadius: '4px',
-          background: STUN_COLOR + '22', color: STUN_COLOR,
-          border: `1px solid ${STUN_COLOR}44`,
-          fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap', cursor: 'help',
-        }}
-      >
-        <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>STUN</span>
-        {formatStun(stun)}
-      </span>
+    <span style={{ position: 'relative', display: 'inline-block', cursor: 'help' }}
+      onMouseEnter={() => setVisible(true)}
+      onMouseLeave={() => setVisible(false)}
+    >
+      <div className="move-tile-stat-val" style={{ color: STUN_COLOR }}>
+        <span style={{ fontSize: '0.65rem', opacity: 0.8, marginRight: '4px' }}>STUN</span>{formatStun(stun)}
+      </div>
       {visible && (
         <span style={{
-          position: 'absolute', top: 'calc(100% + 6px)', left: '50%', transform: 'translateX(-50%)',
+          position: 'absolute', bottom: 'calc(100% + 6px)', left: '0',
           background: 'var(--bg)', color: 'var(--text)', border: `1px solid ${STUN_COLOR}66`,
           borderRadius: '6px', padding: '8px 10px', fontSize: '0.7rem', lineHeight: 1.45,
           width: '240px', whiteSpace: 'normal', zIndex: 1000, pointerEvents: 'none',
@@ -372,7 +336,7 @@ function StunBadge({ stun }) {
 
 // Small inline tag used where there's no on-shield number being shown at
 // all (e.g. the Fastest OOS Options list, which only ever shows startup
-// frames) — just a heads-up, not a value replacement like ProjectileStunBadge.
+// frames) — just a heads-up, not a value replacement like ProjectileStunValue.
 function ProjectileTag() {
   const [visible, setVisible] = useState(false)
   return (
@@ -403,17 +367,9 @@ function ProjectileTag() {
   )
 }
 
-function AdvantageBadge({ advantage }) {
+function AdvantageValue({ advantage }) {
   const color = advantageColor(advantage.min)
-  return (
-    <span style={{
-      display: 'inline-block', padding: '2px 8px', borderRadius: '4px',
-      background: color + '22', color, border: `1px solid ${color}44`,
-      fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap',
-    }}>
-      {formatAdvantage(advantage)}
-    </span>
-  )
+  return <div className="move-tile-stat-val" style={{ color }}>{formatAdvantage(advantage)}</div>
 }
 
 function OOSList({ charData, accent }) {
@@ -453,63 +409,155 @@ function SafestOptionsList({ charData, defenderOOSOptions }) {
             <span style={{ fontWeight: 600 }}>{o.move}</span>
             {o.hitbox && <span className="hitbox-label" style={{ color: 'var(--muted)', marginLeft: '6px', fontSize: '0.75rem' }}>[{o.hitbox}]</span>}
           </div>
-          <AdvantageBadge advantage={o.advantage} />
+          <AdvantageValue advantage={o.advantage} />
         </div>
       ))}
     </div>
   )
 }
 
-function MoveRow({ row, oosFilter, simplified }) {
-  const punishes = (oosFilter && oosFilter.size > 0)
-    ? row.punishes.filter(p => oosFilter.has(p.move))
-    : row.punishes
-  const statusColor = row.isStun ? SAFE_COLOR : advantageColor(row.advantage.min)
+// A horizontally-scrolling strip of move tiles. Mirrors Melee's own
+// MoveTileStrip exactly (MeleeMatchupView.jsx), itself mirroring Rivals'
+// MatchupView.jsx.
+function MoveTileStrip({ tiles }) {
+  const [focusedKey, setFocusedKey] = useState(null)
+  const stripRef = useRef(null)
+  const [fade, setFade] = useState({ left: false, right: false })
+
+  function updateFade() {
+    const el = stripRef.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    setFade({ left: el.scrollLeft > 4, right: el.scrollLeft < max - 4 })
+  }
+
+  useEffect(() => { updateFade() }, [tiles.length])
+
+  useEffect(() => {
+    function handleOutside(e) {
+      if (stripRef.current && !stripRef.current.contains(e.target)) setFocusedKey(null)
+    }
+    document.addEventListener('click', handleOutside)
+    return () => document.removeEventListener('click', handleOutside)
+  }, [])
+
+  function toggleFocus(key, el) {
+    setFocusedKey(prev => {
+      const next = prev === key ? null : key
+      if (next && el) {
+        requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }))
+      }
+      return next
+    })
+  }
+
   return (
-    <div className={`move-row${simplified ? ' simplified' : ''}`}>
-      <div>
-        <span style={{ fontWeight: 600, color: statusColor }}>{row.move}</span>
-        {row.hitbox && (
-          <span className="hitbox-label" style={{ color: 'var(--muted)', marginLeft: '6px', fontSize: '0.75rem' }}>
-            [{row.hitbox}]
-          </span>
-        )}
+    <div className="move-tile-strip-wrap">
+      <div className="move-tile-strip" ref={stripRef} onScroll={updateFade}>
+        {tiles.map(t => {
+          const isFocused = focusedKey === t.key
+          const isDimmed = focusedKey !== null && !isFocused
+          return (
+            <div
+              key={t.key}
+              className={`move-tile${isFocused ? ' focused' : ''}${isDimmed ? ' dimmed' : ''}`}
+              onClick={e => toggleFocus(t.key, e.currentTarget)}
+            >
+              <div className="move-tile-move">
+                <span style={{ color: t.color }}>{t.moveLabel}</span>
+                {t.hitbox && (
+                  <span className="hitbox-label" style={{ color: 'var(--muted)', marginLeft: '6px', fontSize: '0.7rem' }}>
+                    [{t.hitbox}]
+                  </span>
+                )}
+              </div>
+              <div className="move-tile-glance">{t.glance}</div>
+              <div className="move-tile-detail">
+                <div className="move-tile-detail-label">{t.punishLabel}</div>
+                {t.punishes.length > 0 ? (
+                  <div className="move-tile-chips">
+                    {t.punishes.map((p, i) => (
+                      <span key={i} className="move-tile-chip">{p.label} <span style={{ color: 'var(--muted)' }}>{p.frame}f</span></span>
+                    ))}
+                  </div>
+                ) : t.emptyPunishMsg ? (
+                  <div style={{ color: 'var(--muted)', fontSize: '0.72rem', marginTop: '4px' }}>{t.emptyPunishMsg}</div>
+                ) : null}
+              </div>
+            </div>
+          )
+        })}
       </div>
-      {!simplified && (
-        <div className="move-row-badges" style={{ textAlign: 'center' }}>
-          {row.isProjectile
-            ? <ProjectileStunBadge stun={row.advantage} />
-            : row.isStun
-              ? <StunBadge stun={row.advantage} />
-              : <AdvantageBadge advantage={row.advantage} />}
-        </div>
-      )}
-      <div>
-        {punishes.length > 0 ? (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-            {punishes.map((p, i) => (
-              <span key={i} style={{
-                padding: '1px 7px', borderRadius: '4px', background: 'var(--surface)',
-                border: '1px solid var(--border)', fontSize: '0.72rem', color: 'var(--text)', whiteSpace: 'nowrap',
-              }}>
-                {p.move} <span style={{ color: 'var(--muted)' }}>{p.oosStartup}f</span>
-              </span>
-            ))}
-          </div>
-        ) : (
-          <span style={{ color: 'var(--muted)', fontSize: '0.75rem' }}>None</span>
-        )}
-      </div>
+      <div className={`move-tile-fade move-tile-fade-left${fade.left ? ' show' : ''}`} />
+      <div className={`move-tile-fade move-tile-fade-right${fade.right ? ' show' : ''}`} />
     </div>
   )
 }
 
-function CategoryAccordion({ category, rows, oosFilter, simplified }) {
+function CategoryAccordion({ category, rows, oosFilter }) {
   const [open, setOpen] = useState(true)
-  const sorted = useMemo(() => [...rows].sort((a, b) => b.advantage.min - a.advantage.min), [rows])
+  const [sortBy, setSortBy] = useState('shield')   // 'move' | 'shield'
+  const [sortDir, setSortDir] = useState(-1)       // -1 = safest (highest) first
+
   const safe = rows.filter(r => r.isSafe).length
   const risky = rows.filter(r => r.isRisky).length
   const punishable = rows.filter(r => r.isPunishable).length
+
+  function handleSort(col) {
+    if (sortBy === col) {
+      setSortDir(d => -d)
+    } else {
+      setSortBy(col)
+      setSortDir(col === 'shield' ? -1 : 1)
+    }
+  }
+
+  const sorted = useMemo(() => {
+    return [...rows].sort((a, b) => {
+      let cmp = 0
+      if (sortBy === 'move') cmp = a.move.localeCompare(b.move)
+      else if (sortBy === 'shield') cmp = a.advantage.min - b.advantage.min
+      return cmp * sortDir
+    })
+  }, [rows, sortBy, sortDir])
+
+  function SortButton({ col, label }) {
+    const active = sortBy === col
+    const arrow = active ? (sortDir > 0 ? ' ▲' : ' ▼') : ' ↕'
+    return (
+      <button className={active ? 'active' : ''} onClick={() => handleSort(col)}>
+        {label}<span style={{ opacity: active ? 1 : 0.45 }}>{arrow}</span>
+      </button>
+    )
+  }
+
+  const tiles = useMemo(() => sorted.map((row, i) => {
+    const statusColor = row.isStun ? SAFE_COLOR : advantageColor(row.advantage.min)
+    const glance = (
+      <div>
+        <div className="move-tile-stat-label">On Shield</div>
+        {row.isProjectile
+          ? <ProjectileStunValue stun={row.advantage} />
+          : row.isStun
+            ? <StunValue stun={row.advantage} />
+            : <AdvantageValue advantage={row.advantage} />}
+      </div>
+    )
+    const punishes = (oosFilter && oosFilter.size > 0
+      ? row.punishes.filter(p => oosFilter.has(p.move))
+      : row.punishes
+    ).map(p => ({ label: p.move, frame: p.oosStartup }))
+    return {
+      key: `${row.move}-${row.hitbox}-${i}`,
+      moveLabel: row.move,
+      hitbox: row.hitbox,
+      color: statusColor,
+      glance,
+      punishLabel: 'Punish Options',
+      punishes,
+      emptyPunishMsg: row.isPunishable ? 'No OOS option fast enough' : null,
+    }
+  }), [sorted, oosFilter])
 
   return (
     <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
@@ -535,19 +583,18 @@ function CategoryAccordion({ category, rows, oosFilter, simplified }) {
       </button>
       {open && (
         <div style={{ background: 'var(--surface)' }}>
-          <div className={`col-headers${simplified ? ' simplified' : ''}`}>
-            <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)' }}>Move</span>
-            {!simplified && <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)', textAlign: 'center' }}>On Shield</span>}
-            <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)' }}>Punish Options</span>
+          <div className="move-tile-sort" style={{ padding: '8px 16px 0' }}>
+            <SortButton col="move" label="Move" />
+            <SortButton col="shield" label="On Shield" />
           </div>
-          {sorted.map((row, i) => <MoveRow key={i} row={row} oosFilter={oosFilter} simplified={simplified} />)}
+          <MoveTileStrip tiles={tiles} />
         </div>
       )}
     </div>
   )
 }
 
-function BreakdownTable({ matchup, categoryFilter, oosFilter, simplified }) {
+function BreakdownTable({ matchup, categoryFilter, oosFilter }) {
   const visibleCategories = (categoryFilter && categoryFilter !== 'All') ? [categoryFilter] : CATEGORY_ORDER
   const byCategory = visibleCategories
     .map(category => {
@@ -565,7 +612,7 @@ function BreakdownTable({ matchup, categoryFilter, oosFilter, simplified }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      {byCategory.map(g => <CategoryAccordion key={g.category} category={g.category} rows={g.rows} oosFilter={oosFilter} simplified={simplified} />)}
+      {byCategory.map(g => <CategoryAccordion key={g.category} category={g.category} rows={g.rows} oosFilter={oosFilter} />)}
     </div>
   )
 }
@@ -774,8 +821,6 @@ function AttackingView({
   const [categoryFilter, setCategoryFilter] = useState('All')
   const [oosFilter, setOosFilter] = useState(new Set())
   const [filterModalOpen, setFilterModalOpen] = useState(false)
-  const [viewMode, setViewMode] = useState('expanded')
-  const simplified = viewMode === 'simplified'
 
   const defenderOOS = useMemo(() => getOOSOptions(defenderData), [defenderData])
   const matchup = useMemo(() => analyzeMatchup(attackerData, defenderData), [attackerData, defenderData])
@@ -800,18 +845,6 @@ function AttackingView({
     <div>
       <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden', marginBottom: '16px', background: 'var(--surface)' }}>
         <div className="toolbar-row" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', padding: '10px 16px' }}>
-          <SegmentedToggle
-            activeColor={attackerColor}
-            value={viewMode}
-            onChange={setViewMode}
-            options={[
-              { value: 'simplified', icon: <SimplifiedIcon />, title: 'Simplified — Move and Punish Options only' },
-              { value: 'expanded', icon: <ExpandedIcon />, title: 'Expanded — all columns' },
-            ]}
-          />
-
-          <ToolbarDivider />
-
           <button
             onClick={() => setFilterModalOpen(true)}
             className="toolbar-filters-btn"
@@ -878,7 +911,7 @@ function AttackingView({
         />
       )}
 
-      <BreakdownTable matchup={matchup} categoryFilter={categoryFilter} oosFilter={oosFilter} simplified={simplified} />
+      <BreakdownTable matchup={matchup} categoryFilter={categoryFilter} oosFilter={oosFilter} />
     </div>
   )
 }
